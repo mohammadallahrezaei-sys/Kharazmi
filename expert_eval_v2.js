@@ -22,7 +22,7 @@ async function load(){
  const since=new Date(Date.now()-430*864e5).toISOString();
  const qs=[
  ["ins","inspections?select=id,module,location,total,nc,created_at,inspector,equipment_code&created_at=gte."+encodeURIComponent(since)],
- ["find","findings?select=id,status,module,location,question,note,severity,photos_before,created_at,closed_at,due_date,inspector&created_at=gte."+encodeURIComponent(since)],
+ ["find","findings?select=id,status,module,location,question,note,severity,photos_before,created_at,closed_at,due_date,inspector,root_cause,responsible,assigned_to,assign_note,category&created_at=gte."+encodeURIComponent(since)],
  ["fu","finding_followups?select=finding_id,followed_at,followed_by,next_due,result"],
  ["ek","ekhtars?select=*"],["tr","trainings?select=*"],
  ["inc","clinic_incidents?select=incident_date,expert_opinion,expert_opinion_by,corrective_action,action_status,action_due_date"],
@@ -74,8 +74,9 @@ function card(s){
  html+='<div class="muted">'+dateLabel(s.source_date)+' · '+E(src?(src.location||src.module||"محل نامشخص"):"رکورد اصلی پیدا نشد")+'</div>';
  if(src)html+='<div class="muted">'+E(q?(src.question||src.note||"شرح ثبت نشده"):((src.module||"")+" · "+(src.nc||0)+" عدم‌انطباق از "+(src.total||0)+" سؤال"))+'</div>';
  if(q&&src){let photos=src.photos_before||[];html+='<div class="photo-strip">'+photos.map(p=>'<a href="'+URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(p)+'" target="_blank" rel="noopener"><img src="'+URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(p)+'" alt="عکس عدم‌انطباق" loading="lazy"></a>').join("")+'</div><div class="muted">عکس قبل از اصلاح: '+F(photos.length)+' · شدت: '+E(src.severity??"—")+'</div>';}
+ if(q&&src)html+='<div class="muted">دسته: '+E(src.category||"—")+' · مسئول: '+E(src.responsible||src.assigned_to||"—")+' · مهلت: '+E(src.due_date||"—")+' · علت ریشه‌ای: '+E(src.root_cause||"ثبت نشده")+'</div>';
  if(manager&&src){
-  if(q){let labels=["شرح دقیق و روشن","تعیین محل/تجهیز/فعالیت","عکس مناسب و مستند","اولویت‌بندی صحیح ریسک","اقدام اصلاحی متناسب"],old=Array.isArray(d.criteria)?d.criteria:[];html+='<div class="criteria">'+labels.map((x,i)=>'<label><input type="checkbox" data-c="'+i+'" '+(old[i]===true?"checked":"")+'> '+x+' <b>۲۰</b></label>').join("")+'</div>';}
+  if(q){let labels=["شرح دقیق و روشن","تعیین محل/تجهیز/فعالیت","عکس مناسب و مستند","اولویت‌بندی صحیح ریسک","تعیین مسئول و مهلت مناسب اقدام اصلاحی"],old=Array.isArray(d.criteria)?d.criteria:[];html+='<div class="criteria">'+labels.map((x,i)=>'<label><input type="checkbox" data-c="'+i+'" '+(old[i]===true?"checked":"")+'> '+x+' <b>۲۰</b></label>').join("")+'</div>';}
   else{html+='<label class="eligible"><input type="checkbox" data-f="eligible" '+(d.eligible===false?"":"checked")+'> قابل مشاهده و در محدوده وظیفه کارشناس بوده است</label><div class="miss-grid">'+[["missed_low","کم"],["missed_medium","متوسط"],["missed_high","زیاد"],["missed_critical","بحرانی"]].map(x=>'<label>موارد ازقلم‌افتاده '+x[1]+'<input type="number" min="0" max="99" data-f="'+x[0]+'" value="'+Math.max(0,Number(d[x[0]]||0))+'"></label>').join("")+'</div>';}
   html+='<label class="note-label">توضیح ارزیاب<textarea data-f="note" rows="2">'+E(s.note||"")+'</textarea></label><button data-action="save">ذخیره ارزیابی نمونه</button>';
  }else if(!src)html+='<div class="warning">رکورد اصلی پیدا نشد؛ نمونه قابل ارزیابی نیست.</div>';
@@ -86,7 +87,7 @@ function panel(type){
  let q=type==="finding_quality",rows=S.filter(x=>x.sample_type===type),active=rows.filter(x=>x.status!=="excluded"),done=rows.filter(x=>x.status==="reviewed").length,pending=rows.filter(x=>x.status==="pending").length;
  let html='<section class="panel"><div class="panel-title"><h3>'+(q?"نمونه‌برداری کیفیت گزارش‌ها":"نمونه‌برداری صحت‌سنجی چک‌لیست‌ها")+'</h3>';
  if(manager)html+='<button data-action="sample" data-type="'+type+'" '+(busy||active.length>=5?"disabled":"")+'>'+(active.length?"تکمیل نمونه تا ۵ مورد":"انتخاب ۵ نمونه تصادفی")+'</button>';
- html+='</div><p class="muted">'+(q?"۵ گزارش تصادفی؛ هر گزارش با ۵ معیار و امتیاز ۲۰ بررسی می‌شود.":"۵ چک‌لیست تصادفی؛ فقط موارد ازقلم‌افتاده قابل مشاهده و در محدوده وظیفه کسر امتیاز می‌گیرند.")+'</p><div class="sample-stats">'+F(active.length)+' نمونه · '+F(done)+' ارزیابی‌شده · '+F(pending)+' در انتظار · '+F(Math.max(0,5-active.length))+' جای خالی</div>';
+ html+='</div><p class="muted">'+(q?"۵ گزارش تصادفی؛ هر گزارش با ۵ معیار و امتیاز ۲۰ بررسی می‌شود.":"۵ چک‌لیست تصادفی؛ ارزیاب باید صحت بازدید را با مشاهده مستقل محل بسنجد. جزئیات پاسخ هر سؤال در سوابق فعلی ذخیره نشده است؛ فقط موارد ازقلم‌افتاده قابل مشاهده و در محدوده وظیفه کسر امتیاز می‌گیرند.")+'</p><div class="sample-stats">'+F(active.length)+' نمونه · '+F(done)+' ارزیابی‌شده · '+F(pending)+' در انتظار · '+F(Math.max(0,5-active.length))+' جای خالی</div>';
  html+=rows.filter(x=>x.status!=="excluded").map(card).join("")||'<div class="empty">برای این ماه هنوز نمونه‌ای انتخاب نشده است.</div>';
  let excluded=rows.filter(x=>x.status==="excluded").length;if(excluded)html+='<div class="muted">'+F(excluded)+' نمونه خارج از دامنه؛ برای آن‌ها نمونه جایگزین انتخاب کنید.</div>';
  return html+'</section>';
