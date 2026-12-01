@@ -37,12 +37,12 @@ function schedule(k){
  ownIns().filter(x=>inM(x.created_at,k)).forEach(x=>{let d=String(x.created_at).slice(0,10),ids=(MOD[x.module]||[]).slice();if(x.module==="S"&&/فنی/.test(x.location||""))ids.push(6);ids.forEach(i=>{by[i]=by[i]||{days:new Set(),eq:new Set(),legacy:new Set()};by[i].days.add(d);if(x.equipment_code)by[i].eq.add(x.equipment_code);else by[i].legacy.add(d);});});
  let scores=[];
  SCH.forEach((it,i)=>{
-  if(it.daily){if(k<"1405-07"||k>"1405-12")return;let eligible=ds.filter(d=>WD.includes(new Date(d+"T12:00:00Z").getUTCDay())&&d<=today);if(eligible.length)scores.push(eligible.filter(d=>by[i]&&by[i].days.has(d)).length/eligible.length);return;}
+  if(it.daily){if(k<"1405-07"||k>"1405-12")return;let eligible=ds.filter(d=>WD.includes(new Date(d+"T12:00:00Z").getUTCDay())&&d<=today);if(eligible.length)scores.push([i,eligible.filter(d=>by[i]&&by[i].days.has(d)).length/eligible.length]);return;}
   let due=it.m&&it.m[k];if(!due)return;let eq=EQMOD[i],b=by[i];
-  if(eq&&EQC[eq]){let cats=EQC[eq][0],count=(D.eq||[]).filter(x=>x.active!==false&&x.requires_inspection!==false&&cats.includes(x.category)).length;if(count){let need=Math.max(1,Math.ceil(count/EQC[eq][1])),done=b?b.eq.size+b.legacy.size:0;if(cur&&done<need&&(day(today)||1)<25)return;scores.push(Math.min(1,done/need));return;}}
-  let last=b&&b.days.size?[...b.days].sort().pop():null;if(last)scores.push(Math.max(0,1-.2*Math.max(0,(day(last)||0)-due[1])));else if(!cur||(day(today)||1)>due[1])scores.push(0);
+  if(eq&&EQC[eq]){let cats=EQC[eq][0],count=(D.eq||[]).filter(x=>x.active!==false&&x.requires_inspection!==false&&cats.includes(x.category)).length;if(count){let need=Math.max(1,Math.ceil(count/EQC[eq][1])),done=b?b.eq.size+b.legacy.size:0;if(cur&&done<need&&(day(today)||1)<25)return;scores.push([i,Math.min(1,done/need)]);return;}}
+  let last=b&&b.days.size?[...b.days].sort().pop():null;if(last)scores.push([i,Math.max(0,1-.2*Math.max(0,(day(last)||0)-due[1]))]);else if(!cur||(day(today)||1)>due[1])scores.push([i,0]);
  });
- return scores.length?scores.reduce((a,b)=>a+b,0)/scores.length*100:null;
+ return scores.length?scores.reduce((a,b)=>a+b[1]*(HSE_SCHED.SW[i]||1),0)/scores.reduce((a,b)=>a+(HSE_SCHED.SW[b[0]]||1),0)*100:null;
 }
 function contractor(k){
  let ds=mdates(k).filter(d=>WD.includes(new Date(d+"T12:00:00Z").getUTCDay())&&d<=today),wa=new Set((D.waive||[]).map(x=>x.contractor_name+"|"+String(x.day).slice(0,10))),exp=[];
@@ -73,7 +73,7 @@ function card(s){
  let q=s.sample_type==="finding_quality",src=source(s),d=s.detail||{},html='<article class="sample" data-sample="'+s.id+'"><div class="sample-head"><b>'+(q?"نمونه کیفیت ثبت عدم‌انطباق":"نمونه صحت‌سنجی چک‌لیست")+'</b><span>'+ (s.status==="reviewed"?"ارزیابی شده":"در انتظار ارزیابی")+'</span></div>';
  html+='<div class="muted">'+dateLabel(s.source_date)+' · '+E(src?(src.location||src.module||"محل نامشخص"):"رکورد اصلی پیدا نشد")+'</div>';
  if(src)html+='<div class="muted">'+E(q?(src.question||src.note||"شرح ثبت نشده"):((src.module||"")+" · "+(src.nc||0)+" عدم‌انطباق از "+(src.total||0)+" سؤال"))+'</div>';
- if(q&&src)html+='<div class="muted">عکس قبل از اصلاح: '+F((src.photos_before||[]).length)+' · شدت: '+E(src.severity??"—")+'</div>';
+ if(q&&src){let photos=src.photos_before||[];html+='<div class="photo-strip">'+photos.map(p=>'<a href="'+URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(p)+'" target="_blank" rel="noopener"><img src="'+URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(p)+'" alt="عکس عدم‌انطباق" loading="lazy"></a>').join("")+'</div><div class="muted">عکس قبل از اصلاح: '+F(photos.length)+' · شدت: '+E(src.severity??"—")+'</div>';}
  if(manager&&src){
   if(q){let labels=["شرح دقیق و روشن","تعیین محل/تجهیز/فعالیت","عکس مناسب و مستند","اولویت‌بندی صحیح ریسک","اقدام اصلاحی متناسب"],old=Array.isArray(d.criteria)?d.criteria:[];html+='<div class="criteria">'+labels.map((x,i)=>'<label><input type="checkbox" data-c="'+i+'" '+(old[i]===true?"checked":"")+'> '+x+' <b>۲۰</b></label>').join("")+'</div>';}
   else{html+='<label class="eligible"><input type="checkbox" data-f="eligible" '+(d.eligible===false?"":"checked")+'> قابل مشاهده و در محدوده وظیفه کارشناس بوده است</label><div class="miss-grid">'+[["missed_low","کم"],["missed_medium","متوسط"],["missed_high","زیاد"],["missed_critical","بحرانی"]].map(x=>'<label>موارد ازقلم‌افتاده '+x[1]+'<input type="number" min="0" max="99" data-f="'+x[0]+'" value="'+Math.max(0,Number(d[x[0]]||0))+'"></label>').join("")+'</div>';}
