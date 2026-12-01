@@ -42,7 +42,7 @@ function schedule(k){
   if(eq&&EQC[eq]){let cats=EQC[eq][0],count=(D.eq||[]).filter(x=>x.active!==false&&x.requires_inspection!==false&&cats.includes(x.category)).length;if(count){let need=Math.max(1,Math.ceil(count/EQC[eq][1])),done=b?b.eq.size+b.legacy.size:0;if(cur&&done<need&&(day(today)||1)<25)return;scores.push([i,Math.min(1,done/need)]);return;}}
   let last=b&&b.days.size?[...b.days].sort().pop():null;if(last)scores.push([i,Math.max(0,1-.2*Math.max(0,(day(last)||0)-due[1]))]);else if(!cur||(day(today)||1)>due[1])scores.push([i,0]);
  });
- return scores.length?scores.reduce((a,b)=>a+b[1]*(HSE_SCHED.SW[i]||1),0)/scores.reduce((a,b)=>a+(HSE_SCHED.SW[b[0]]||1),0)*100:null;
+ return scores.length?scores.reduce((a,b)=>a+b[1]*(HSE_SCHED.SW[b[0]]||1),0)/scores.reduce((a,b)=>a+(HSE_SCHED.SW[b[0]]||1),0)*100:null;
 }
 function contractor(k){
  let ds=mdates(k).filter(d=>WD.includes(new Date(d+"T12:00:00Z").getUTCDay())&&d<=today),wa=new Set((D.waive||[]).map(x=>x.contractor_name+"|"+String(x.day).slice(0,10))),exp=[];
