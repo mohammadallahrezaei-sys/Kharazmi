@@ -14,7 +14,7 @@ const all=q=>HSEDB.getAll(q).then(a=>Array.isArray(a)?a:[]);
 async function api(path,method,body,prefer){let t=await HSEAuth.token(),h={apikey:KEY,"Content-Type":"application/json",Prefer:prefer||"return=representation"};if(t)h.Authorization="Bearer "+t;let r=await fetch(URL_+"/rest/v1/"+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)}),s=await r.text();if(!r.ok)throw Error(s||r.status);return s?JSON.parse(s):[];}
 let D={},S=[],month="",expert=EMAIL,manager=false,busy=false;
 const SCH=HSE_SCHED.SCHED, MOD=HSE_SCHED.MODS, EQC=HSE_SCHED.EQC, EQMOD={0:"CR",1:"LF",2:"FK",17:"PV",18:"AC",19:"BL",20:"PJ"}, WD=[6,0,1,2,3], today=new Date().toISOString().slice(0,10);
-function name(e){return (HSEAuth.EXPERTS||{})[e]||e;}
+function name(e){return e===EMAIL?"مجتبی محمدی":((HSEAuth.EXPERTS||{})[e]||e);}
 function inM(v,k){return jkey(v)===k;}
 function ownIns(){return (D.ins||[]).filter(x=>String(x.inspector||"").toLowerCase()===expert.toLowerCase());}
 function ownFind(){return (D.find||[]).filter(x=>String(x.inspector||"").toLowerCase()===expert.toLowerCase()&&x.status!=="cancelled"&&x.module!=="MED");}
@@ -103,17 +103,17 @@ function render(){
 }
 function note(msg,bad){let x=$("eval_notice");if(x){x.textContent=msg;x.className=bad?"notice bad":"notice ok";x.style.display="block";}}
 async function sample(type){
- if(!manager||busy)return;busy=true;
+ if(!manager||busy)return;busy=true;let msg="نمونه‌برداری به‌روزرسانی شد.",bad=false;
  try{
   let old=S.filter(x=>x.sample_type===type),valid=old.filter(x=>x.status!=="excluded"),need=Math.max(0,5-valid.length);
-  if(!need){note("۵ نمونه فعال وجود دارد.");return;}
+  if(!need){msg="۵ نمونه فعال وجود دارد.";return;}
   let used=new Set(old.map(x=>String(x.source_id))),src=(type==="finding_quality"?ownFind():ownIns()).filter(x=>inM(x.created_at,month)&&!used.has(String(x.id)));
   for(let i=src.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[src[i],src[j]]=[src[j],src[i]];}
-  let chosen=src.slice(0,need);if(!chosen.length){note("برای این ماه داده کافی جهت نمونه‌برداری وجود ندارد.",true);return;}
+  let chosen=src.slice(0,need);if(!chosen.length){msg="برای این ماه داده کافی جهت نمونه‌برداری وجود ندارد.";bad=true;return;}
   let body=chosen.map(x=>({month_key:month,expert:expert,sample_type:type,source_id:x.id,source_date:String(x.created_at).slice(0,10)}));
   await api("expert_eval_samples?on_conflict=month_key,expert,sample_type,source_id","POST",body,"resolution=ignore-duplicates,return=representation");await load();
- }catch(e){note("خطا در انتخاب نمونه: "+e.message,true);}
- finally{busy=false;render();note("نمونه‌برداری به‌روزرسانی شد.");}
+ }catch(e){msg="خطا در انتخاب نمونه: "+e.message;bad=true;}
+ finally{busy=false;render();note(msg,bad);}
 }
 async function save(cardEl){
  let id=cardEl.dataset.sample,s=S.find(x=>String(x.id)===String(id));if(!s||!manager)return;
