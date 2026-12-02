@@ -93,6 +93,7 @@ Deno.serve(async (req) => {
   const mapH = (x: any) => ({ y: cut(x?.y, 6), date: cut(x?.date, 12), kind: cut(x?.kind, 10), text: cut(x?.text, 260), actor: cut(x?.actor, 40) });
   const payload = {
     month: cut(b?.month, 20),
+    instruction: cut(b?.instruction, 1200),
     data,
     history: arr(b?.history, 70).map(mapH),
     recent: arr(b?.recent, 40).map(mapH),
