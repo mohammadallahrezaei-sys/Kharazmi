@@ -81,20 +81,24 @@ Deno.serve(async (req) => {
   const body = JSON.stringify(payload);
   if (body.length > 90000) return J({ error: "ورودی بیش از حد بزرگ است" }, 400);
   let raw = "", used = ""; const errs: string[] = [];
+  console.log("[committee-draft] Gemini key configured:", Boolean(GKEY), "length:", GKEY.length);
+  if (!GKEY) errs.push("Gemini: GEMINI_API_KEY is missing or empty");
   if (GKEY) {
     for (const m of GMODELS) {
       try {
+        console.log("[committee-draft] Gemini request starting:", m);
         const g = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
           method: "POST", signal: AbortSignal.timeout(25000),
           headers: { "x-goog-api-key": GKEY, "content-type": "application/json" },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts: [{ text: body }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 6000, responseMimeType: "application/json" } }),
         });
-        if (!g.ok) { errs.push(m + ": HTTP " + g.status + " " + (await g.text().catch(() => "")).slice(0, 120)); continue; }
+        console.log("[committee-draft] Gemini response:", m, "HTTP", g.status);
+        if (!g.ok) { const detail = (await g.text().catch(() => "")).slice(0, 120); errs.push("Gemini " + m + ": HTTP " + g.status + " " + detail); continue; }
         const p = await g.json();
         const t = (p?.candidates?.[0]?.content?.parts ?? []).map((x: any) => (typeof x?.text === "string" ? x.text : "")).join("\n").trim();
         if (t) { raw = t; used = "Google " + m; break; }
-        errs.push(m + ": پاسخ خالی");
-      } catch (e) { errs.push(m + ": " + String(e).slice(0, 80)); }
+        errs.push("Gemini " + m + ": empty response");
+      } catch (e) { const detail = String(e).slice(0, 100); console.error("[committee-draft] Gemini request failed:", m, detail); errs.push("Gemini " + m + ": " + detail); }
     }
   }
   if (!raw && OKEY) {
@@ -112,7 +116,7 @@ Deno.serve(async (req) => {
       } catch (e) { errs.push(m + ": " + String(e).slice(0, 80)); }
     }
   }
-  if (!raw) return J({ error: "همه مدل‌های رایگان موقتاً در دسترس نیستند یا محدودیت درخواست دارند. چند دقیقه بعد دوباره تلاش کنید. جزئیات فنی: " + errs.join(" | ").slice(0, 300) }, 503);
+  if (!raw) { console.error("[committee-draft] All providers failed:", errs.join(" | ").slice(0, 700)); return J({ error: "تولید پیش‌نویس ناموفق بود. جزئیات فنی: " + errs.join(" | ").slice(0, 650) }, 503); }
   raw = raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
   let parsed: any;
   try { parsed = JSON.parse(raw); } catch {
