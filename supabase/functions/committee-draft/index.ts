@@ -41,6 +41,10 @@ const SYSTEM = `تو دستیار نگارش پیش‌نویس صورتجلسه�
 فقط یک شیء JSON برگردان، بدون Markdown یا توضیح:
 {"items":[{"kind":"done|ongoing|new","type":"موضوع کوتاه مانند ایمنی برق یا بهداشت حرفه‌ای","text":"متن رسمی بند","basis":"data|history","source_ids":[0],"actor":"واحد مسئول یا HSE","reason":"دلیل کوتاه انتخاب یا پیگیری"}]}`;
 
+const REVISION_SYSTEM = `تو ویراستار و تجمیع‌کنندهٔ پیش‌نویس صورتجلسه کمیته حفاظت فنی و بهداشت کار هستی. کاربر درخواست اصلاحی داده است و باید همان پیش‌نویس موجود را اصلاح کنی، نه اینکه از نو صورتجلسه بسازی.
+داده‌های data فهرست بندهای فعلی هستند و شماره i شناسه منبع هر بند است. درخواست کاربر را اجرا کن: تجمیع موضوعی، کاهش تعداد بندها با حفظ جزئیات، تفکیک، جابه‌جایی وضعیت، بازنویسی، حذف یا افزودن بند در صورت وجود داده پشتیبان. چند بند مرتبط را در یک بند جامع ادغام کن؛ source_ids همه شماره‌های بندهای ادغام‌شده را حفظ کند و جزئیات متمایز مانند نام تجهیز، محل، تعداد، اقدام و نتیجه حذف نشود. موضوعات یا وضعیت‌های متفاوت را صرفاً برای کاهش تعداد ادغام نکن. هیچ مسئول، مهلت، عدد، نام، محل یا واقعیتی را حدس نزن. متن رسمی و مناسب صورتجلسه باشد.
+خروجی فقط JSON باشد: {"items":[{"kind":"done|ongoing|new","type":"موضوع کوتاه","text":"متن بند","basis":"data","source_ids":[0,1],"actor":"واحد مسئول یا HSE","reason":"شرح کوتاه اصلاح"}]}. حداکثر ۸ بند done، ۵ بند ongoing و ۳ بند new. همه source_ids باید از شماره‌های داده‌شده باشند. اگر کاربر افزودن بند جدید خواست و داده‌ای برایش وجود ندارد، آن را نساز و در reason اعلام کن که داده پشتیبان لازم است.`;
+
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 
 function emailOf(auth: string): string {
@@ -95,7 +99,7 @@ Deno.serve(async (req) => {
     open: arr(b?.open, 25).map(mapH),
   };
   if (!data.length && !payload.history.length) return J({ error: "نه داده‌ای برای این ماه هست و نه سابقه‌ای" }, 400);
-  const body = JSON.stringify(payload);
+  const body = JSON.stringify(payload);\n  const systemPrompt = b?.mode === "revise" ? REVISION_SYSTEM : SYSTEM;
   if (body.length > 90000) return J({ error: "ورودی بیش از حد بزرگ است" }, 400);
   let raw = "", used = ""; const errs: string[] = [];
   console.log("[committee-draft] Gemini key configured:", Boolean(GKEY), "length:", GKEY.length);
@@ -107,7 +111,7 @@ Deno.serve(async (req) => {
         const g = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
           method: "POST", signal: AbortSignal.timeout(25000),
           headers: { "x-goog-api-key": GKEY, "content-type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts: [{ text: body }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 6000, responseMimeType: "application/json" } }),
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ role: "user", parts: [{ text: body }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 6000, responseMimeType: "application/json" } }),
         });
         console.log("[committee-draft] Gemini response:", m, "HTTP", g.status);
         if (!g.ok) { const detail = (await g.text().catch(() => "")).slice(0, 120); errs.push("Gemini " + m + ": HTTP " + g.status + " " + detail); continue; }
@@ -124,7 +128,7 @@ Deno.serve(async (req) => {
         const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST", signal: AbortSignal.timeout(35000),
           headers: { "Authorization": "Bearer " + OKEY, "content-type": "application/json", "X-OpenRouter-Title": "Kharazmi HSE" },
-          body: JSON.stringify({ model: m, max_tokens: 4000, temperature: 0.3, response_format: { type: "json_object" }, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: body }] }),
+          body: JSON.stringify({ model: m, max_tokens: 4000, temperature: 0.3, response_format: { type: "json_object" }, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: body }] }),
         });
         if (!r.ok) { errs.push(m + ": HTTP " + r.status + " " + (await r.text().catch(() => "")).slice(0, 100)); continue; }
         const d = await r.json(); const t = String(d?.choices?.[0]?.message?.content ?? "").trim();
