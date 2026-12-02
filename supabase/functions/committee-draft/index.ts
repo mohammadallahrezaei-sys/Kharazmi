@@ -3,7 +3,7 @@
 const OKEY = Deno.env.get("OPENROUTER_API_KEY") ?? ""; // رایگان (مدل‌های :free)؛ همان کلید risk-vision
 const OMODELS = ["nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
 const GKEY = Deno.env.get("GEMINI_API_KEY") ?? ""; // رایگان (Google AI Studio)؛ همان کلید risk-vision
-const GMODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+const GMODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash"];
 const MANAGERS = (Deno.env.get("MANAGER_EMAILS") ?? "m.rezaei@gmail.com").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
 const CORS = {
   "Access-Control-Allow-Origin": "*",
