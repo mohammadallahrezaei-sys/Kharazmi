@@ -1,7 +1,9 @@
 // Supabase Edge Function: نوشتن پیش‌نویس صورتجلسهٔ کمیتهٔ حفاظت فنی با Claude از روی سوابق سال‌های قبل + داده‌های ثبت‌شدهٔ همین ماه
 // استقرار و تنظیم: supabase/functions/committee-draft/README.md
-const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const MODEL = Deno.env.get("COMMITTEE_MODEL") ?? Deno.env.get("POLISH_MODEL") ?? "claude-sonnet-5-5";
+const OKEY = Deno.env.get("OPENROUTER_API_KEY") ?? ""; // رایگان (مدل‌های :free)؛ همان کلید risk-vision
+const OMODELS = ["nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
+const GKEY = Deno.env.get("GEMINI_API_KEY") ?? ""; // رایگان (Google AI Studio)؛ همان کلید risk-vision
+const GMODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 const MANAGERS = (Deno.env.get("MANAGER_EMAILS") ?? "m.rezaei@gmail.com").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -60,7 +62,7 @@ export function sanitize(parsed: any, nData: number) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!KEY) return J({ error: "ANTHROPIC_API_KEY تنظیم نشده است" }, 500);
+  if (!OKEY && !GKEY) return J({ error: "کلید رایگان هوش مصنوعی تنظیم نشده است؛ Secret با نام GEMINI_API_KEY (یا OPENROUTER_API_KEY) را در Supabase بسازید" }, 500);
   if (!MANAGERS.includes(emailOf(req.headers.get("authorization") ?? ""))) return J({ error: "این قابلیت فقط برای حساب مدیر مجاز است" }, 403);
   let b: any;
   try { b = await req.json(); } catch { return J({ error: "ورودی نامعتبر" }, 400); }
@@ -78,21 +80,46 @@ Deno.serve(async (req) => {
   if (!data.length && !payload.history.length) return J({ error: "نه داده‌ای برای این ماه هست و نه سابقه‌ای" }, 400);
   const body = JSON.stringify(payload);
   if (body.length > 90000) return J({ error: "ورودی بیش از حد بزرگ است" }, 400);
-  let r: Response;
-  try {
-    r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      signal: AbortSignal.timeout(55000),
-      headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 4000, temperature: 0.3, system: SYSTEM, messages: [{ role: "user", content: body }] }),
-    });
-  } catch { return J({ error: "ارتباط با سرویس هوش مصنوعی برقرار نشد یا زمان تمام شد" }, 504); }
-  if (!r.ok) return J({ error: "خطای سرویس هوش مصنوعی (" + r.status + ")" }, 502);
-  const d = await r.json();
-  const raw = String(d.content?.[0]?.text ?? "").trim().replace(/^```(?:json)?|```$/g, "").trim();
+  let raw = "", used = ""; const errs: string[] = [];
+  if (GKEY) {
+    for (const m of GMODELS) {
+      try {
+        const g = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
+          method: "POST", signal: AbortSignal.timeout(25000),
+          headers: { "x-goog-api-key": GKEY, "content-type": "application/json" },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts: [{ text: body }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 6000, responseMimeType: "application/json" } }),
+        });
+        if (!g.ok) { errs.push(m + ": HTTP " + g.status + " " + (await g.text().catch(() => "")).slice(0, 120)); continue; }
+        const p = await g.json();
+        const t = (p?.candidates?.[0]?.content?.parts ?? []).map((x: any) => (typeof x?.text === "string" ? x.text : "")).join("\n").trim();
+        if (t) { raw = t; used = "Google " + m; break; }
+        errs.push(m + ": پاسخ خالی");
+      } catch (e) { errs.push(m + ": " + String(e).slice(0, 80)); }
+    }
+  }
+  if (!raw && OKEY) {
+    for (const m of OMODELS) {
+      try {
+        const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST", signal: AbortSignal.timeout(35000),
+          headers: { "Authorization": "Bearer " + OKEY, "content-type": "application/json", "X-OpenRouter-Title": "Kharazmi HSE" },
+          body: JSON.stringify({ model: m, max_tokens: 4000, temperature: 0.3, response_format: { type: "json_object" }, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: body }] }),
+        });
+        if (!r.ok) { errs.push(m + ": HTTP " + r.status + " " + (await r.text().catch(() => "")).slice(0, 100)); continue; }
+        const d = await r.json(); const t = String(d?.choices?.[0]?.message?.content ?? "").trim();
+        if (t) { raw = t; used = "OpenRouter " + (d.model ?? m); break; }
+        errs.push(m + ": پاسخ خالی");
+      } catch (e) { errs.push(m + ": " + String(e).slice(0, 80)); }
+    }
+  }
+  if (!raw) return J({ error: "همه مدل‌های رایگان موقتاً در دسترس نیستند یا محدودیت درخواست دارند. چند دقیقه بعد دوباره تلاش کنید. جزئیات فنی: " + errs.join(" | ").slice(0, 300) }, 503);
+  raw = raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
   let parsed: any;
-  try { parsed = JSON.parse(raw); } catch { return J({ error: "پاسخ هوش مصنوعی قابل خواندن نبود" }, 502); }
+  try { parsed = JSON.parse(raw); } catch {
+    const i = raw.indexOf("{"), j = raw.lastIndexOf("}");
+    try { parsed = JSON.parse(raw.slice(i, j + 1)); } catch { return J({ error: "پاسخ هوش مصنوعی قابل خواندن نبود" }, 502); }
+  }
   const items = sanitize(parsed, data.length);
   if (!items.length) return J({ error: "هوش مصنوعی بندی معتبر تولید نکرد" }, 502);
-  return J({ items, model: d.model ?? MODEL });
+  return J({ items, model: used });
 });
