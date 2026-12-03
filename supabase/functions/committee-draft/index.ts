@@ -117,7 +117,7 @@ function replaceKnownEquipmentCodes(value: string, catalog: Array<{ code: string
 }
 
 // اعتبارسنجی و پاک‌سازی خروجی مدل (هرگز به خروجی خام اعتماد نمی‌شود)
-export // Final deterministic cleanup: resolve known codes first, then remove unresolved identifiers.
+// Final deterministic cleanup: resolve known codes first, then remove unresolved identifiers.
 function stripEquipmentIdentifiers(value: string, catalog: Array<{ code: string; title: string }>): string {
   let s = replaceKnownEquipmentCodes(value, catalog);
   // Remove unresolved technical asset codes; never infer their equipment type.
