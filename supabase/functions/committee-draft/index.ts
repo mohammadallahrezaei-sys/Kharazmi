@@ -163,7 +163,8 @@ Deno.serve(async (req) => {
     const i = raw.indexOf("{"), j = raw.lastIndexOf("}");
     try { parsed = JSON.parse(raw.slice(i, j + 1)); } catch { return J({ error: "پاسخ هوش مصنوعی قابل خواندن نبود" }, 502); }
   }
-  const items = sanitize(parsed, data.length);
-  if (!items.length) return J({ error: "هوش مصنوعی بندی معتبر تولید نکرد" }, 502);
-  return J({ items, model: used });
+  const result = sanitize(parsed, data.length);
+  console.log("[committee-draft] output validation:", JSON.stringify(result.diagnostics), "root_keys:", Object.keys(parsed ?? {}).slice(0, 12).join(","));
+  if (!result.items.length) return J({ error: "هوش مصنوعی بندی معتبر تولید نکرد", diagnostics: result.diagnostics, data_count: data.length, model: used }, 502);
+  return J({ items: result.items, model: used });
 });
