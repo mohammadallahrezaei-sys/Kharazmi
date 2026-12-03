@@ -111,6 +111,7 @@ function replaceKnownEquipmentCodes(value: string, catalog: Array<{ code: string
   for (const item of catalog) {
     const escaped = item.code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     s = s.replace(new RegExp("(^|[^A-Z0-9])" + escaped + "(?=$|[^A-Z0-9])", "gi"), (_m, prefix) => prefix + item.title);
+    s = s.replace("ماشین‌آلات " + item.title, item.title).replace("ماشین آلات " + item.title, item.title);
   }
   return s;
 }
