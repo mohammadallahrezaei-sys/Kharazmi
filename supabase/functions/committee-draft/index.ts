@@ -66,7 +66,19 @@ function emailOf(auth: string): string {
 }
 
 // اعتبارسنجی و پاک‌سازی خروجی مدل (هرگز به خروجی خام اعتماد نمی‌شود)
-export function sanitize(parsed: any, nData: number) {
+export // Final deterministic scrub: equipment identifiers must never leak into committee clauses.
+function stripEquipmentIdentifiers(value: string): string {
+  let s = value;
+  // Codes such as MIT47-MCT, VHC03-TNP, PR-0027.
+  s = s.replace(/\\b[A-Z]{2,}\\d{1,}[A-Z0-9]*(?:-[A-Z0-9]+)+\\b/g, "");
+  // Remove now-empty generic machine-code lists, but keep explicit common names (e.g. دستگاه پرس).
+  s = s.replace(/در\\s+ماشین[‌ ]آلات\\s*(?:(?:،|,|و)\\s*)*(?=و?\\s*(?:همچنین|نیز|و)\\s*(?:دستگاه|تجهیز|ماشین))/g, "");
+  s = s.replace(/\\s+،/g, "،").replace(/،\\s*،/g, "،").replace(/\\s+و\\s+و\\s+/g, " و ").replace(/\\s{2,}/g, " ");
+  s = s.replace(/\\s+([،؛.])/g, "$1").trim();
+  return s;
+}
+
+function sanitize(parsed: any, nData: number) {
   const list = Array.isArray(parsed?.items) ? parsed.items : [];
   const cnt: Record<string, number> = { done: 0, ongoing: 0, new: 0 };
   const rejected: Record<string, number> = {};
@@ -90,7 +102,7 @@ export function sanitize(parsed: any, nData: number) {
     if (cnt[kind] >= CAP[kind]) { reject("over_cap"); continue; }
     cnt[kind]++;
     out.push({
-      kind, type: typeof x.type === "string" && x.type.trim() ? x.type.trim().slice(0, 60) : "سایر", text, basis, source_ids: ids,
+      kind, type: typeof x.type === "string" && x.type.trim() ? x.type.trim().slice(0, 60) : "سایر", text: stripEquipmentIdentifiers(text), basis, source_ids: ids,
       actor: typeof x.actor === "string" && x.actor.trim() ? x.actor.trim().slice(0, 40) : "HSE",
       reason: typeof x.reason === "string" ? x.reason.trim().slice(0, 200) : "",
     });
