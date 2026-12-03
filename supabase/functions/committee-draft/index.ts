@@ -81,7 +81,7 @@ export function sanitize(parsed: any, nData: number) {
     if (!text) { reject("empty_text"); continue; }
     if (basis !== "data" && basis !== "history") { reject("invalid_basis"); continue; }
     let ids: number[] = Array.isArray(x.source_ids)
-      ? x.source_ids.map((v: unknown) => typeof v === "string" && /^\\d+$/.test(v) ? Number(v) : v)
+      ? x.source_ids.map((v: unknown) => typeof v === "string" && /^\d+$/.test(v) ? Number(v) : v)
           .filter((v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < nData) as number[]
       : [];
     ids = [...new Set(ids)];
