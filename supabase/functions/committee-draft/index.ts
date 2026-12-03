@@ -69,25 +69,33 @@ function emailOf(auth: string): string {
 export function sanitize(parsed: any, nData: number) {
   const list = Array.isArray(parsed?.items) ? parsed.items : [];
   const cnt: Record<string, number> = { done: 0, ongoing: 0, new: 0 };
+  const rejected: Record<string, number> = {};
   const out: any[] = [];
+  const reject = (why: string) => { rejected[why] = (rejected[why] ?? 0) + 1; };
   for (const x of list) {
-    const kind = String(x?.kind ?? "");
-    const basis = String(x?.basis ?? "");
-    const text = typeof x?.text === "string" ? x.text.trim().slice(0, 600) : "";
-    if (!(kind in CAP) || !text || (basis !== "data" && basis !== "history")) continue;
-    let ids: number[] = Array.isArray(x?.source_ids) ? x.source_ids.filter((n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < nData) : [];
+    if (!x || typeof x !== "object") { reject("not_object"); continue; }
+    const kind = String(x.kind ?? "").trim();
+    const basis = String(x.basis ?? "").trim().toLowerCase();
+    const text = typeof x.text === "string" ? x.text.trim().slice(0, 600) : "";
+    if (!Object.prototype.hasOwnProperty.call(CAP, kind)) { reject("invalid_kind"); continue; }
+    if (!text) { reject("empty_text"); continue; }
+    if (basis !== "data" && basis !== "history") { reject("invalid_basis"); continue; }
+    let ids: number[] = Array.isArray(x.source_ids)
+      ? x.source_ids.map((v: unknown) => typeof v === "string" && /^\\d+$/.test(v) ? Number(v) : v)
+          .filter((v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < nData) as number[]
+      : [];
     ids = [...new Set(ids)];
-    if (kind === "done" && (basis !== "data" || !ids.length)) continue; // انجام‌شده فقط با پشتوانهٔ داده
-    if (kind !== "done" && (basis !== "data" || !ids.length)) continue;
-    if (cnt[kind] >= CAP[kind]) continue;
+    if (basis !== "data") { reject("history_basis_not_allowed"); continue; }
+    if (!ids.length) { reject("missing_or_invalid_source_ids"); continue; }
+    if (cnt[kind] >= CAP[kind]) { reject("over_cap"); continue; }
     cnt[kind]++;
     out.push({
-      kind, type: typeof x?.type === "string" && x.type.trim() ? x.type.trim().slice(0, 60) : "سایر", text, basis, source_ids: ids,
-      actor: typeof x?.actor === "string" && x.actor.trim() ? x.actor.trim().slice(0, 40) : "HSE",
-      reason: typeof x?.reason === "string" ? x.reason.trim().slice(0, 200) : "",
+      kind, type: typeof x.type === "string" && x.type.trim() ? x.type.trim().slice(0, 60) : "سایر", text, basis, source_ids: ids,
+      actor: typeof x.actor === "string" && x.actor.trim() ? x.actor.trim().slice(0, 40) : "HSE",
+      reason: typeof x.reason === "string" ? x.reason.trim().slice(0, 200) : "",
     });
   }
-  return out;
+  return { items: out, diagnostics: { received_items: list.length, accepted_items: out.length, rejected } };
 }
 
 Deno.serve(async (req) => {
