@@ -1,6 +1,8 @@
 // Supabase Edge Function: نوشتن پیش‌نویس صورتجلسهٔ کمیتهٔ حفاظت فنی با Claude از روی سوابق سال‌های قبل + داده‌های ثبت‌شدهٔ همین ماه
 // استقرار و تنظیم: supabase/functions/committee-draft/README.md
-const OKEY = Deno.env.get("OPENROUTER_API_KEY") ?? ""; // رایگان (مدل‌های :free)؛ همان کلید risk-vision
+const OKEY = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""; // رایگان (مدل‌های :free)؛ همان کلید risk-vision
 const OMODELS = ["nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
 const GKEY = Deno.env.get("GEMINI_API_KEY") ?? ""; // رایگان (Google AI Studio)؛ همان کلید risk-vision
 const GMODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash"];
@@ -65,20 +67,66 @@ function emailOf(auth: string): string {
   } catch { return ""; }
 }
 
-// اعتبارسنجی و پاک‌سازی خروجی مدل (هرگز به خروجی خام اعتماد نمی‌شود)
-export // Final deterministic scrub: equipment identifiers must never leak into committee clauses.
-function stripEquipmentIdentifiers(value: string): string {
+// Resolve internal equipment codes against the authoritative equipment catalog.
+function extractEquipmentCodes(values: string[]): string[] {
+  const found = new Set<string>();
+  for (const value of values) {
+    for (const match of value.match(/[A-Z]{2,}\\d{1,}[A-Z0-9]*(?:-[A-Z0-9]+)+/gi) ?? []) {
+      found.add(match.toUpperCase());
+    }
+  }
+  return [...found];
+}
+
+async function lookupEquipmentCatalog(values: string[]): Promise<Array<{ code: string; title: string }>> {
+  const codes = extractEquipmentCodes(values);
+  if (!codes.length || !SB_URL || !SB_SERVICE_KEY) return [];
+  try {
+    const params = new URLSearchParams({
+      select: "code,title,is_equipment",
+      code: "in.(" + codes.join(",") + ")",
+      is_equipment: "eq.true",
+    });
+    const response = await fetch(SB_URL.replace(/\\/$/, "") + "/rest/v1/equipment_list?" + params.toString(), {
+      headers: { apikey: SB_SERVICE_KEY, Authorization: "Bearer " + SB_SERVICE_KEY },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      console.error("[committee-draft] equipment catalog lookup failed:", response.status, (await response.text()).slice(0, 180));
+      return [];
+    }
+    const rows = await response.json();
+    return Array.isArray(rows)
+      ? rows.filter((x: any) => x && x.code && x.title && x.is_equipment === true)
+          .map((x: any) => ({ code: String(x.code).toUpperCase(), title: String(x.title).trim() }))
+      : [];
+  } catch (e) {
+    console.error("[committee-draft] equipment catalog lookup error:", String(e).slice(0, 180));
+    return [];
+  }
+}
+
+function replaceKnownEquipmentCodes(value: string, catalog: Array<{ code: string; title: string }>): string {
   let s = value;
-  // Codes such as MIT47-MCT, VHC03-TNP, PR-0027.
-  s = s.replace(/\\b[A-Z]{2,}\\d{1,}[A-Z0-9]*(?:-[A-Z0-9]+)+\\b/g, "");
-  // Remove now-empty generic machine-code lists, but keep explicit common names (e.g. دستگاه پرس).
-  s = s.replace(/در\\s+ماشین[‌ ]آلات\\s*(?:(?:،|,|و)\\s*)*(?=و?\\s*(?:همچنین|نیز|و)\\s*(?:دستگاه|تجهیز|ماشین))/g, "");
-  s = s.replace(/\\s+،/g, "،").replace(/،\\s*،/g, "،").replace(/\\s+و\\s+و\\s+/g, " و ").replace(/\\s{2,}/g, " ");
-  s = s.replace(/\\s+([،؛.])/g, "$1").trim();
+  for (const item of catalog) {
+    const escaped = item.code.replace(/[.*+?^${}()|[\]\\]/g, "\\// اعتبارسنجی و پاک‌سازی خروجی مدل (هرگز به خروجی خام اعتماد نمی‌شود)");
+    s = s.replace(new RegExp("(^|[^A-Z0-9])" + escaped + "(?=$|[^A-Z0-9])", "gi"), (_m, prefix) => prefix + item.title);
+  }
   return s;
 }
 
-function sanitize(parsed: any, nData: number) {
+// اعتبارسنجی و پاک‌سازی خروجی مدل (هرگز به خروجی خام اعتماد نمی‌شود)
+export // Final deterministic cleanup: resolve known codes first, then remove unresolved identifiers.
+function stripEquipmentIdentifiers(value: string, catalog: Array<{ code: string; title: string }>): string {
+  let s = replaceKnownEquipmentCodes(value, catalog);
+  // Remove unresolved technical asset codes; never infer their equipment type.
+  s = s.replace(/\b[A-Z]{2,}\d{1,}[A-Z0-9]*(?:-[A-Z0-9]+)+\b/gi, "");
+  s = s.replace(/\s+،/g, "،").replace(/،\s*،/g, "،").replace(/\s+و\s+و\s+/g, " و ").replace(/\s{2,}/g, " ");
+  s = s.replace(/\s+([،؛.])/g, "$1").trim();
+  return s;
+}
+
+function sanitize(parsed: any, nData: number, equipmentCatalog: Array<{ code: string; title: string }>) {
   const list = Array.isArray(parsed?.items) ? parsed.items : [];
   const cnt: Record<string, number> = { done: 0, ongoing: 0, new: 0 };
   const rejected: Record<string, number> = {};
@@ -102,9 +150,9 @@ function sanitize(parsed: any, nData: number) {
     if (cnt[kind] >= CAP[kind]) { reject("over_cap"); continue; }
     cnt[kind]++;
     out.push({
-      kind, type: typeof x.type === "string" && x.type.trim() ? x.type.trim().slice(0, 60) : "سایر", text: stripEquipmentIdentifiers(text), basis, source_ids: ids,
+      kind, type: typeof x.type === "string" && x.type.trim() ? stripEquipmentIdentifiers(x.type.trim().slice(0, 60), equipmentCatalog) : "سایر", text: stripEquipmentIdentifiers(text, equipmentCatalog), basis, source_ids: ids,
       actor: typeof x.actor === "string" && x.actor.trim() ? x.actor.trim().slice(0, 40) : "HSE",
-      reason: typeof x.reason === "string" ? x.reason.trim().slice(0, 200) : "",
+      reason: typeof x.reason === "string" ? stripEquipmentIdentifiers(x.reason.trim().slice(0, 200), equipmentCatalog) : "",
     });
   }
   return { items: out, diagnostics: { received_items: list.length, accepted_items: out.length, rejected } };
@@ -119,11 +167,13 @@ Deno.serve(async (req) => {
   const arr = (v: unknown, n: number) => (Array.isArray(v) ? v.slice(0, n) : []);
   const cut = (v: unknown, n = 300) => String(v ?? "").slice(0, n);
   const data = arr(b?.data, 60).map((x: any, i: number) => ({ i, kind: cut(x?.kind, 10), type: cut(x?.type, 60), text: cut(x?.text), n: Number(x?.n) || 1 }));
+  const equipmentCatalog = await lookupEquipmentCatalog(data.map((x: any) => x.text));
   const mapH = (x: any) => ({ y: cut(x?.y, 6), date: cut(x?.date, 12), kind: cut(x?.kind, 10), text: cut(x?.text, 260), actor: cut(x?.actor, 40) });
   const payload = {
     month: cut(b?.month, 20),
     instruction: cut(b?.instruction, 1200),
     data,
+    equipment_catalog: equipmentCatalog,
     history: arr(b?.history, 70).map(mapH),
     recent: arr(b?.recent, 40).map(mapH),
     open: arr(b?.open, 25).map(mapH),
@@ -178,7 +228,7 @@ Deno.serve(async (req) => {
   // Gemini may return the requested JSON object or a bare JSON array of items.
   // Normalize both shapes before validation; otherwise valid array responses look empty.
   const normalized = Array.isArray(parsed) ? { items: parsed } : parsed;
-  const result = sanitize(normalized, data.length);
+  const result = sanitize(normalized, data.length, equipmentCatalog);
   console.log("[committee-draft] output validation:", JSON.stringify(result.diagnostics), "root_shape:", Array.isArray(parsed) ? "array" : typeof parsed, "root_keys:", Object.keys(normalized ?? {}).slice(0, 12).join(","));
   if (!result.items.length) return J({ error: "هوش مصنوعی بندی معتبر تولید نکرد", diagnostics: result.diagnostics, data_count: data.length, model: used }, 502);
   return J({ items: result.items, model: used });
