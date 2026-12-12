@@ -120,6 +120,37 @@ export default {
  let body:any;try{body=await req.json()}catch{return J({error:"درخواست JSON معتبر نیست."},400)}
 
  
+  if(body?.task==="occupational_disease_report"){
+   const auth=String(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");let email="";
+   try{const p=auth.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const raw=atob(p+"=".repeat((4-p.length%4)%4));email=String(JSON.parse(raw).email||"").toLowerCase()}catch{}
+   const managers=(Deno.env.get("MANAGER_EMAILS")||"m.rezaei@gmail.com").toLowerCase().split(",").map((x:string)=>x.trim()).filter(Boolean);
+   if(!email||!managers.includes(email))return J({error:"این گزارش فقط برای حساب مدیر HSE مجاز است."},403);
+   const data=body.data&&typeof body.data==="object"?body.data:{},serialized=JSON.stringify(data);
+   if(serialized.length>65000)return J({error:"حجم سوابق برای تحلیل یک‌مرحله‌ای بیش از حد مجاز است؛ اطلاعات را در بازه‌های کوچک‌تر بررسی کنید.",characters:serialized.length},413);
+   if(!Number.isInteger(Number(data.period_year))||!Array.isArray(data.exams)||!Array.isArray(data.cases))return J({error:"اطلاعات ماژول برای تهیه گزارش کامل نیست."},400);
+   const SYSTEM=`تو کارشناس ارشد بهداشت حرفه‌ای و مسئول تهیه گزارش رسمی HSE برای مرکز بهداشت هستی. باید از داده‌های واقعی ماژول «پایش بیماری‌های شغلی» یک پیش‌نویس مستند، دقیق و قابل دفاع تهیه کنی.
+هدف: تهیه گزارش سنواتی پیگیری وضعیت بیماری‌ها و موارد مشروط/ارجاعی کارکنان برای پاسخ به بند ۲ نامه مرکز بهداشت.
+قواعد قطعی:
+۱) فقط از داده‌های ورودی استفاده کن؛ هیچ نام، تعداد، تاریخ، تشخیص، نتیجه معاینه، اقدام، اندازه‌گیری یا ادعای جدید نساز.
+۲) بیماری تأییدشده را از یافته غیرطبیعی، مورد مشکوک و وضعیت مشروط طب کار جدا کن. یافته غیرطبیعی به‌تنهایی بیماری شغلی نیست.
+۳) وضعیت پزشکی/صلاحیت شغلی را از وضعیت مواجهه فعلی در محیط کار تفکیک کن. وضعیت مشروط را بدون تأیید پزشک طب کار رفع‌شده اعلام نکن.
+۴) مقایسه سنواتی را فقط در صورت وجود سوابق همان فرد و داده‌های قابل مقایسه انجام بده؛ سال مبنا و سال مقایسه را دقیق ذکر کن. نبود سابقه را صریحاً اعلام کن.
+۵) نتیجه پیگیری فقط وقتی انجام‌شده محسوب شود که نتیجه یا اقدام آن در سوابق followups یا پرونده ثبت شده باشد. وجود توصیه یا اقدام پیشنهادی به معنی اجرا نیست.
+۶) اگر محل کار، شغل، مواجهه یا نتیجه پایش محیطی مستند نیست، آن را خلأ داده اعلام کن؛ از روی نام واحد یا شغل میزان مواجهه را حدس نزن.
+۷) موارد فاقد نتیجه پیگیری را جداگانه شناسایی کن و برای هر فرد متن پیشنهادی بنویس، اما آن را به‌عنوان اقدام انجام‌شده معرفی نکن.
+۸) برای هر فرد نام، واحد/شغل موجود، تشخیص/یافته، وضعیت معاینات سنواتی، محدودیت یا توصیه طب کار، نتیجه پیگیری مستند، وضعیت مواجهه فقط در صورت وجود مدرک و اقدام تکمیلی لازم را بیاور.
+۹) اطلاعات پزشکی محرمانه است؛ فقط داده‌های ضروری برای پاسخ به نامه را در گزارش بیاور. از ذکر جزئیات نامرتبط پزشکی خودداری کن.
+۱۰) خروجی رسمی و روان فارسی باشد. گزارش باید شامل عنوان، مقدمه و دامنه بررسی، روش و منابع داده، خلاصه آماری، تحلیل پرونده‌ها به تفکیک فرد، موارد فاقد پیگیری/خلأ مستندات، اقدامات تکمیلی و جمع‌بندی باشد.
+۱۱) اگر آمار جمعیت مبنا یا پوشش معاینات ناقص است، محدودیت را واضح بنویس و درصدهای غیرقابل محاسبه را حذف کن. آمار پرونده‌ها را از داده‌ها محاسبه کن و بین تعداد پرونده و تعداد افراد تمایز بگذار.
+۱۲) گزارش باید یک متن کامل قابل ویرایش باشد؛ از جدول متنی بسیار عریض خودداری کن. برای هر فرد یک زیرعنوان و چند سطر منظم بنویس.
+فقط JSON معتبر و بدون Markdown برگردان:
+{"executive_summary":"خلاصه کوتاه و دقیق","report_text":"متن کامل گزارش با تیترهای روشن و بندهای شماره‌گذاری‌شده","data_gaps":["خلأ یا مستندات موردنیاز"],"coverage":{"period_year":"سال گزارش","exam_records":"تعداد سوابق معاینه","case_records":"تعداد پرونده‌ها","followup_records":"تعداد سوابق پیگیری"}}
+در report_text شماره و تاریخ نامه، نام پزشک، نتایج سنجش محیطی، ارسال به مرکز بهداشت یا تأیید پزشک را فقط اگر عیناً در داده ورودی موجود است درج کن. متن را به‌گونه‌ای بنویس که مسئول HSE بتواند پیش از صدور نهایی ویرایش کند.`;
+   const R=await runAI({max_tokens:6500,temperature:0.1,response_format:{type:"json_object"},messages:[{role:"system",content:SYSTEM},{role:"user",content:"سال گزارش: "+String(data.period_year)+"\nاطلاعات استخراج‌شده از ماژول پایش بیماری‌های شغلی (با پوشش داده):\n"+serialized}]},(x:any)=>typeof x.executive_summary==="string"&&typeof x.report_text==="string"&&x.report_text.length>400&&Array.isArray(x.data_gaps));
+   if(!R.out)return J({error:"تهیه گزارش هوشمند انجام نشد؛ "+String(R.detail||"سرویس هوش مصنوعی در دسترس نیست.")},502);
+   const out=R.out;return J({result:{executive_summary:String(out.executive_summary).slice(0,2500),report_text:String(out.report_text).slice(0,30000),data_gaps:out.data_gaps.filter((x:any)=>typeof x==="string").slice(0,30).map((x:string)=>x.slice(0,500)),coverage:out.coverage&&typeof out.coverage==="object"?out.coverage:data.coverage},model:R.model});
+  }
+
   if(body?.task==="module_analysis" || body?.task==="portfolio_synthesis"){
    const task=body.task;
    const key=String(body.module_key||"");
