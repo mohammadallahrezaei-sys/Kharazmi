@@ -121,7 +121,7 @@ export default {
 
  
   if(body?.task==="occupational_disease_report"){
-   const auth=String(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");let email="";
+   const auth=String(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");let email="";
    try{const p=auth.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const raw=atob(p+"=".repeat((4-p.length%4)%4));email=String(JSON.parse(raw).email||"").toLowerCase()}catch{}
    const managers=(Deno.env.get("MANAGER_EMAILS")||"m.rezaei@gmail.com").toLowerCase().split(",").map((x:string)=>x.trim()).filter(Boolean);
    if(!email||!managers.includes(email))return J({error:"این گزارش فقط برای حساب مدیر HSE مجاز است."},403);
