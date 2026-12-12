@@ -151,6 +151,7 @@ export default {
   }
 
   
+  
   if(body?.task==="module_analysis" || body?.task==="portfolio_synthesis"){
    const task=body.task;
    const key=String(body.module_key||"");
@@ -282,6 +283,39 @@ export default {
    const arr=(v:unknown,max=8)=>Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()).slice(0,max).map(x=>x.slice(0,500)):[];
    const actions=Array.isArray(out.control_recommendations)?out.control_recommendations.slice(0,8).filter((x:any)=>x&&typeof x.action==="string"&&x.action.trim()).map((x:any)=>({action:String(x.action).slice(0,700),priority:["فوری","بالا","متوسط","پایین"].includes(x.priority)?x.priority:"متوسط",reason:String(x.reason||"").slice(0,350)})):[];
    return J({method,consistency_review:String(out.consistency_review||"").slice(0,900),strengths:arr(out.strengths),issues:arr(out.issues),missing_information:arr(out.missing_information),additional_hazards:arr(out.additional_hazards),guiding_questions:arr(out.guiding_questions,3),control_recommendations:actions,score_review:String(out.score_review||"").slice(0,700),overall_comment:String(out.overall_comment||"").slice(0,900),confidence:["high","medium","low"].includes(out.confidence)?out.confidence:"low",model:rd?.model||MODEL});
+  }
+
+  if(body?.task==="rosa_photo_assist"){
+   const images=Array.isArray(body.images)?body.images:[];
+   if(images.length<1||images.length>4)return J({error:"برای تحلیل ROSA باید ۱ تا ۴ تصویر بارگذاری شود."},400);
+   let total=0;
+   for(const im of images){if(!im||im.media_type!=="image/jpeg"||typeof im.data!=="string"||!/^[A-Za-z0-9+/=]+$/.test(im.data))return J({error:"قالب تصویر معتبر نیست."},400);if(im.data.length>2_100_000)return J({error:"حجم یکی از تصاویر بیش از حد مجاز است."},413);total+=im.data.length}
+   if(total>7_000_000)return J({error:"حجم مجموع تصاویر بیش از حد مجاز است."},413);
+   const scale=String(body.scale_reference||"").slice(0,300);
+   const keys=["ch","nlr","chf","sd","sdf","ar","arh","arw","arf","bk","dth","bkf","mo","mof","mot","mog","moh","ph","phn","phh","ms","mss","msp","msr","kb","kbd","kbh","kbo","kbf"];
+   const system=`تو متخصص ارگونومی اداری و ارزیاب روش ROSA هستی. تصاویر ایستگاه کار را با دقت بررسی کن و فقط برای گزینه‌های قابل مشاهده کاربرگ ROSA پیشنهاد بده.
+قواعد بسیار مهم:
+- خروجی فقط JSON معتبر فارسی باشد.
+- از روی عکس، امتیاز نهایی ROSA یا امتیاز جدول‌های A/B/C را مستقیماً نساز؛ فقط مقادیر ورودی کاربرگ را پیشنهاد کن تا نرم‌افزار امتیاز را محاسبه کند.
+- هرگز مدت مواجهه یا زمان کار روزانه را از عکس حدس نزن؛ فیلدهای مدت مواجهه را اصلاً پیشنهاد نده.
+- اندازه واقعی به سانتی‌متر فقط وقتی تخمین بزن که مرجع اندازه معلوم و در همان صفحه/عمق قابل مقایسه باشد. اگر مرجع مقیاس نیست، estimated_cm را null بگذار و صرفاً وضعیت نسبی/کیفی را شرح بده. پرسپکتیو و زاویه دوربین را لحاظ کن.
+- اگر وضعیت بدن، فاصله چشم تا نمایشگر، فاصله پشت زانو تا لبه صندلی، زاویه‌ها یا جزئیات زیر میز در تصویر واضح نیست، مقدار آن فیلد را پیشنهاد نده و در needs_verification بنویس.
+- کدهای گزینه‌ها: ch ارتفاع صندلی 1 مناسب،2 خیلی پایین،3 خیلی بالا،4 پاها به زمین نمی‌رسد؛ sd عمق نشیمن 1 فاصله پشت زانو تا لبه حدود ۸cm،2 کمتر،3 بیشتر؛ ar دسته صندلی 1 مناسب،2 خیلی بالا،3 خیلی پایین/ندارد؛ bk پشتی 1 حمایت کمر و زاویه ۹۵-۱۱۰°،2 بدون حمایت کمر،3 بیش از ۱۱۰°،4 کمتر از ۹۵° یا بدون تکیه؛ mo مانیتور 1 لبه بالا هم‌سطح چشم،2 خیلی پایین،3 خیلی بالا؛ ph تلفن 1 در دسترس حدود ۳۰cm،2 دورتر؛ ms ماوس 1 هم‌ردیف صفحه‌کلید و نزدیک،2 دور؛ kb صفحه‌کلید 1 مچ خنثی،2 مچ خم/بازشده بیش از ۱۵°.
+- فیلدهای دودویی فقط در صورت مشاهده روشن/خاموش پیشنهاد شوند: nlr فضای ناکافی زیر میز؛ chf ارتفاع صندلی غیرقابل تنظیم؛ sdf عمق نشیمن غیرقابل تنظیم؛ arh سطح دسته سفت/آسیب‌دیده؛ arw دسته‌ها خیلی دور از هم؛ arf دسته غیرقابل تنظیم؛ dth سطح کار بلند و شانه بالا؛ bkf پشتی غیرقابل تنظیم؛ mof مانیتور بیش از ۷۵cm دور؛ mot چرخش گردن بیش از ۳۰°؛ mog بازتاب نور؛ moh نبود نگهدارنده سند هنگام کار با کاغذ؛ phn گوشی بین گردن و شانه؛ phh نبود هدست/بلندگو برای مکالمه طولانی (از عکس به تنهایی معمولاً قابل اثبات نیست، پیشنهاد نده مگر مدرک روشن)؛ mss ماوس و صفحه‌کلید روی دو سطح جدا؛ msp گرفتن ماوس با نوک انگشتان؛ msr تکیه‌گاه کف دست جلوی ماوس؛ kbd انحراف مچ؛ kbh صفحه‌کلید خیلی بلند؛ kbo دست بردن به وسایل بالای سر؛ kbf صفحه‌کلید غیرقابل تنظیم.
+- فقط کلیدهای مجاز زیر را در suggestions بیاور: ${keys.join(", ")}. برای گزینه‌های عددی مقدار باید در محدوده کدهای تعریف‌شده باشد؛ برای دودویی فقط ۰ یا ۱.
+- اگر عکس‌ها از زوایای مختلف‌اند، آن‌ها را برای تکمیل شواهد کنار هم بررسی کن؛ موارد متناقض را کم‌اطمینان اعلام کن.
+- اگر یک تصویر کلی و بدون نمای کافی است، حدس نزن؛ suggestions را خالی بگذار.
+ساختار:
+{"summary":"خلاصه وضعیت قابل مشاهده","measurement_note":"توضیح محدودیت اندازه‌گیری و مرجع مقیاس","suggestions":[{"key":"ch","value":2,"observation":"شرح دقیق","evidence":"نشانه قابل مشاهده در عکس","estimated_cm":null,"confidence":"زیاد|متوسط|کم"}],"needs_verification":["..."],"confidence":"زیاد|متوسط|کم"}`;
+   const content:any[]=[{type:"text",text:"مرجع مقیاس ارائه‌شده توسط کارشناس: "+(scale||"هیچ مرجع اندازه‌گیری ارائه نشده است.")+"\nورودی‌های فعلی کاربرگ (برای زمینه؛ آن‌ها را خودکار تغییر نده): "+JSON.stringify(body.current_inputs||{})+"\nتصاویر ایستگاه کار را تحلیل کن و فقط پیشنهادهای قابل دفاع ارائه بده."}];
+   images.forEach((im:any,i:number)=>{content.push({type:"text",text:"تصویر ایستگاه کار شماره "+(i+1)});content.push({type:"image_url",image_url:{url:"data:"+im.media_type+";base64,"+im.data}})});
+   const R=await runAI({max_tokens:2600,temperature:0,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content}]},(x:any)=>Array.isArray(x.suggestions)&&typeof x.summary==="string");
+   if(!R.out)return J({error:"تحلیل تصویر ROSA انجام نشد: "+String(R.detail||"مدل تصویر پاسخ معتبر نداد.")},502);
+   const out=R.out,allowed=new Set(keys),binary=new Set(["nlr","chf","sdf","arh","arw","arf","dth","bkf","mof","mot","mog","moh","phn","phh","mss","msp","msr","kbd","kbh","kbo","kbf"]);
+   const ranges:any={ch:[1,4],sd:[1,3],ar:[1,3],bk:[1,4],mo:[1,3],ph:[1,2],ms:[1,2],kb:[1,2]};
+   const suggestions=out.suggestions.slice(0,28).filter((x:any)=>x&&allowed.has(x.key)&&Number.isInteger(x.value)&&(binary.has(x.key)?(x.value===0||x.value===1):(ranges[x.key]&&x.value>=ranges[x.key][0]&&x.value<=ranges[x.key][1]))).map((x:any)=>({key:x.key,value:x.value,observation:String(x.observation||"").slice(0,350),evidence:String(x.evidence||"").slice(0,300),estimated_cm:typeof x.estimated_cm==="string"?x.estimated_cm.slice(0,100):null,confidence:["زیاد","متوسط","کم"].includes(x.confidence)?x.confidence:"کم"}));
+   const arr=(v:any)=>Array.isArray(v)?v.filter((x:any)=>typeof x==="string").slice(0,12).map((x:string)=>x.slice(0,300)):[];
+   return J({summary:String(out.summary||"").slice(0,900),measurement_note:String(out.measurement_note||"").slice(0,600),suggestions,needs_verification:arr(out.needs_verification),confidence:["زیاد","متوسط","کم"].includes(out.confidence)?out.confidence:"کم",model:R.model||MODEL});
   }
 
   if(body?.task==="ergo_review"){
