@@ -1,57 +1,497 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HSE360 | نسخه نمایشی</title>
+
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نرم‌افزار جامع HSE - گسترش فناوری خوارزمی</title>
+
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--ink:#172334;--muted:#718096;--line:#e4eaf1;--teal:#087f78;--teal2:#e7f5f3;--red:#d9485f;--amber:#c17a12;--green:#16865b;--shadow:0 8px 26px #1b35500b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.8 Tahoma,Arial,sans-serif}.app{max-width:1500px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:var(--teal);color:white;display:grid;place-items:center;font-size:23px;font-weight:bold}.brand h1{font-size:20px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 13px;font:inherit;cursor:pointer;color:var(--ink)}.btn.primary{background:var(--teal);border-color:var(--teal);color:white}.btn.danger{color:var(--red)}.banner{background:#e8f4ff;border:1px solid #cfe5fb;border-radius:12px;padding:9px 14px;color:#24547a;margin-bottom:16px;font-size:12px}.layout{display:grid;grid-template-columns:245px 1fr;gap:16px}.side,.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.side{padding:12px;height:max-content;position:sticky;top:12px}.side h3{font-size:12px;color:var(--muted);margin:7px 8px}.nav{display:flex;flex-direction:column;gap:4px}.nav button{background:transparent;border:0;text-align:right;padding:9px 10px;border-radius:9px;font:inherit;cursor:pointer;color:#425166}.nav button.active,.nav button:hover{background:var(--teal2);color:var(--teal);font-weight:bold}.main{min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{padding:14px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:3px}.stat em{font-style:normal;font-size:11px;color:var(--muted)}.panel{padding:17px;margin-bottom:14px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.barrow{display:grid;grid-template-columns:105px 1fr 35px;align-items:center;gap:9px;margin:11px 0;font-size:12px}.bar{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:20px}.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;background:#f0f3f7}.pill.red{background:#fff0f1;color:var(--red)}.pill.amber{background:#fff5e6;color:var(--amber)}.pill.green{background:#e9f8f0;color:var(--green)}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:600;background:#fafbfd}tr:last-child td{border-bottom:0}.tablewrap{overflow:auto}.modulegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.module{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:right}.module:hover{border-color:var(--teal);background:#fbfefd}.module b{display:block}.module small{color:var(--muted)}.module .ico{font-size:20px;margin-bottom:3px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink)}.toolbar input{min-width:200px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.formrow .full{grid-column:1/-1}textarea{min-height:75px}.empty{padding:28px;text-align:center;color:var(--muted)}.hidden{display:none!important}.foot{text-align:center;color:var(--muted);font-size:11px;padding:12px}.toast{position:fixed;bottom:18px;left:18px;background:#172334;color:#fff;padding:10px 15px;border-radius:10px;display:none}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media(max-width:520px){.app{padding:11px}.top{align-items:flex-start}.brand h1{font-size:17px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:22px}.nav{grid-template-columns:repeat(2,1fr)}.formrow{grid-template-columns:1fr}}
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--ok:#059669;--wa:#d97706;--bad:#dc2626;--ac:#0f766e;--acx:#fff;--soft:#f8fafc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--ok:#34d399;--wa:#fbbf24;--bad:#f87171;--ac:#14b8a6;--acx:#042f2e;--soft:#172033}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.8}
+.w{max-width:720px;margin:auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:44px;height:auto;border-radius:8px}
+h1{margin:0;font-size:20px;font-weight:800}
+.mu{color:var(--mu);font-size:13px}
+h2{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+a{color:inherit;text-decoration:none}
+.desk{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ac);color:var(--acx);border-radius:14px;padding:16px 18px;min-height:64px}
+.desk b{font-size:18px;display:block}
+.desk span{font-size:13px;opacity:.92}
+.desk i{font-style:normal;font-size:22px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quick a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:5px;border:1px solid var(--ac);border-radius:10px;color:var(--ac);font-weight:700;font-size:12px;line-height:1.5;background:var(--card)}
+.quick a:hover,.desk:hover{filter:brightness(1.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.list a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--soft)}
+.list a:hover{border-color:var(--ac)}
+.list small{color:var(--mu);font-size:12px;white-space:nowrap}
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.wi{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);transition:border-color .2s}
+.wi i{font-style:normal;width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--soft)}
+.wi b{display:block;font-size:13px;line-height:1.5}.wi span{display:block;font-size:12px;color:var(--mu);line-height:1.5}
+.wi.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.wi.wa{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 10%,var(--card))}
+.wi.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.wi:hover{filter:brightness(1.06)}
+.st{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu)}
+.st b{font-weight:700}
+.ok{color:var(--ok)}.wa{color:var(--wa)}.bad{color:var(--bad)}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--ac);list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:32px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--mu)}
+details[open].card>summary::after{content:"▴"}
+details.card .list{margin-top:10px}
+footer{text-align:center;color:var(--mu);font-size:12px;padding-top:6px}
+footer b{color:var(--ac)}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* ===== افراد پرریسک (کشویی، فقط مدیر) ===== */
+#hr summary small{color:var(--mu);font-size:12px;font-weight:400}
+.hrs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu);margin:10px 0 8px}
+.hrs b{font-weight:700}
+.hrl{display:flex;flex-direction:column;gap:8px}
+.hri{border:1px solid var(--bd);border-radius:10px;background:var(--soft);padding:8px 12px}
+.hri.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.hri.wa{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 8%,var(--card))}
+.hrh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hrh b{font-size:14px}
+.hrh .sc{margin-inline-start:auto;font-size:12px;font-weight:700;padding:1px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--card)}
+.hri.bad .sc{color:var(--bad);border-color:var(--bad)}.hri.wa .sc{color:var(--wa);border-color:var(--wa)}
+.hrc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.hrc span{font-size:11.5px;padding:0 9px;border-radius:99px;border:1px solid var(--bd);background:var(--card);line-height:1.9}
+.hrc span.g{border-color:var(--ok);color:var(--ok)}.hrc span.r{border-color:var(--bad);color:var(--bad)}.hrc span.o{border-color:var(--wa);color:var(--wa)}
+.hra{font-size:12px;color:var(--mu);margin-top:5px}.hra b{color:var(--ac)}
+.hrm{background:none;border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px}
+.hrn{font-size:12px;color:var(--mu);margin-top:8px}
+.hrn summary{cursor:pointer;color:var(--ac);font-weight:700;list-style:none}
+.hrn summary::-webkit-details-marker{display:none}
+/* ===== ناوبری ساده: جستجوی کوچک، کاشی ماژول‌ها ===== */
+header{flex-wrap:wrap}
+.srch{margin-inline-start:auto;flex:0 1 230px}
+.srch input{width:100%;font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.srch input:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
+.mg{border:1px solid var(--bd);border-radius:16px;padding:10px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.mg h2{margin:0 2px 8px;font-size:13px;color:var(--ac)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.tiles a{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;min-height:0;border:1px solid var(--bd);border-radius:14px;background:var(--card);transition:transform .15s,border-color .15s,box-shadow .15s}
+.tiles a:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.14)}
+.tiles .im{display:block;aspect-ratio:160/58;background:var(--g)}
+.tiles .im svg{width:100%;height:100%;display:block}
+.tiles a b{font-size:11px;font-weight:600;padding:4px 4px 5px;line-height:1.5;text-align:center;flex:1;display:flex;align-items:center;justify-content:center}
+.tiles a small{position:static;display:block;align-self:stretch;background:transparent;color:var(--mu);padding:0 5px 6px;border-radius:0;font-size:9.5px;line-height:1.35;text-align:center;white-space:normal}
+.tiles a small:empty{display:none}
+.nf,.gx,.ga{display:none!important}
+/* ===== عنوان گروه‌ها ===== */
+.gt{display:flex;flex-direction:column;gap:2px;font-size:15px}.gt small{font-weight:400;color:var(--mu);font-size:11.5px;line-height:1.6}
+.gt small.gs{line-height:1.9;font-size:12px}
+footer{order:99}#nores{order:50;text-align:center;color:var(--mu);padding:18px 0;display:none}
+details.grp .tiles{margin-top:10px}
+#hr{border:1px solid var(--bd);border-radius:10px;background:var(--soft);padding:6px 12px;margin-top:10px}
+#hr>summary{cursor:pointer;font-weight:700;color:var(--ac);list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px;font-size:14px}
+#hr>summary::-webkit-details-marker{display:none}
+#hr>summary::after{content:"▾";color:var(--mu)}
+#hr[open]>summary::after{content:"▴"}
+/* ویجت‌های وضعیت: فشرده؛ توضیح فقط وقتی نیاز به توجه است */
+.wg{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.wi{min-height:48px;padding:7px 10px}
+.wi i{width:30px;height:30px;font-size:16px}
+.wi b{font-size:12.5px}
+.wi.ok span,.wi:not(.wa):not(.bad) span{display:none}
+/* Main dashboard responsive spacing and group clarity */
+.w,.shell{max-width:1500px}
+.mg{box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.mg>summary{border-radius:10px;padding:5px 7px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.tiles a{border-radius:12px}
+.tiles a b{font-size:12px;padding:5px 5px 6px}
+@media(min-width:1200px){.tiles{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}}
+@media(max-width:650px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tiles a b{font-size:10.5px}.mg{padding:8px}.gt{font-size:14px}.gt small.gs{font-size:11px}}
+</style>
+
+
+<style id="hse-grouped-home-layout">
+/* صفحهٔ اصلی نیز از ناوبری گروهی مشترک استفاده می‌کند */
+.shell{display:block!important;min-height:100vh!important}
+.shell>.rail{display:none!important}
+.shell>.main{width:100%!important;max-width:none!important;padding:16px clamp(12px,2.2vw,32px) 30px!important}
+.shell>footer{width:100%;max-width:1240px;margin-inline:auto}
+@media(max-width:860px){.shell>.main{padding:12px 10px 24px!important}}
+</style>
+
+
+
+<style>@font-face{font-family:Vazirmatn;src:url(fonts/vazirmatn-var.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--bg:#e8ecf0;--card:#ffffff;--soft:#f2f5f8;--tx:#13202c;--mu:#5a6877;--bd:#d2d9e0;--ok:#1f8a57;--wa:#c47400;--bad:#c8372d;--ac:#0f766e;--acx:#fff;--rail:#141e28;--rail2:#1c2935;--rail3:#2b3b4b;--rt:#d3dce5;--rm:#8193a5}@media (prefers-color-scheme:dark){:root{--bg:#0e141a;--card:#16202a;--soft:#121a22;--tx:#e6edf3;--mu:#8d9cab;--bd:#26323f;--ok:#3ecf8e;--wa:#f0b429;--bad:#ff6b5e;--ac:#2cc4b3;--acx:#04201d;--rail:#0a1016;--rail2:#121b24;--rail3:#212f3d}}body{font-size:14px;line-height:1.7}.w{max-width:none;padding:0;display:block}.shell{display:grid;grid-template-columns:284px minmax(0,1fr);min-height:100vh}.rail{background:var(--rail);color:var(--rt);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--rail3) transparent}.main{padding:22px 32px 36px;max-width:1060px;width:100%;display:flex;flex-direction:column;gap:16px}.brand{display:flex;align-items:center;gap:12px;padding:18px 16px 14px;border-bottom:1px solid var(--rail3)}.brand .plate{flex:none;background:#fff;border-radius:6px;padding:5px 8px;line-height:0}.brand img{height:30px;width:auto;display:block}.brand h1{margin:0;font-size:14.5px;line-height:1.5;color:#fff;font-weight:700}.brand .mu{color:var(--rm);font-size:11.5px;line-height:1.5}.mods{padding-bottom:20px}.srch{position:relative;padding:14px 12px 6px}.srch input{width:100%;height:36px;border-radius:6px;border:1px solid var(--rail3);background:var(--rail2);color:#fff;padding:0 12px 0 34px;font:inherit;font-size:13px}.srch input::placeholder{color:var(--rm)}.srch input:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent;background:var(--rail2)}.srch kbd{position:absolute;inset-inline-end:auto;left:22px;top:22px;width:20px;height:20px;border-radius:4px;border:1px solid var(--rail3);color:var(--rm);font:600 11px/18px Vazirmatn,sans-serif;text-align:center;pointer-events:none}.srch input:focus+kbd,.srch input:not(:placeholder-shown)+kbd{display:none}.mods .mg,.mods details.grp{background:0 0;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}.mods .mg h2,.mods details.grp>summary{margin:0;padding:16px 16px 6px;font-size:11.5px;font-weight:600;color:var(--rm);background:0 0;border:0;line-height:1.5;cursor:default}.mods details.grp>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style:none;min-height:0}.mods details.grp>summary::-webkit-details-marker{display:none}.mods details.grp>summary::after{content:"▾";position:static;color:var(--rm);font-size:11px;transform:none}.mods details.grp[open]>summary::after{content:"▴";transform:none}.mods .tiles{display:flex;flex-direction:column;gap:1px;padding:0 8px;margin:0}.mods .tiles a.m{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 8px;background:0 0;border:0;border-radius:6px;box-shadow:none;color:var(--rt);font-size:13.5px;line-height:1.4;text-align:start;flex-direction:row;transition:background .12s}.mods .tiles a.m:hover{background:var(--rail2);transform:none;box-shadow:none}.mods .tiles a.m:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}.mods .tiles .im{flex:none;display:block;width:46px;height:46px;border-radius:12px;overflow:hidden;position:relative;background:var(--g);aspect-ratio:auto;margin:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.mods .tiles .im svg{width:100%;height:100%;display:block}.mods .tiles a.m b{display:block;justify-content:flex-start;flex:1;min-width:0;font-size:12px;font-weight:600;line-height:1.45;color:var(--rt);padding:0;text-align:start;background:0 0}.mods .tiles a.m small{position:static;flex:none;background:var(--rail3);color:#fff;padding:0 8px;min-width:22px;height:20px;line-height:20px;border-radius:10px;font-size:11px;font-weight:600;text-align:center;white-space:nowrap}.mods .tiles a.m small:empty{display:none}.mods #mgr>div[style]{padding:6px 12px 0;margin:0!important}.mods #mgr #bkBtn{width:100%;min-height:36px;font-size:12px;background:var(--rail2);color:var(--rt);border:1px solid var(--rail3);border-radius:6px;cursor:pointer;font-family:inherit}.mods #mgr #bkBtn:hover{background:var(--rail3)}.mods #mgr #bkMsg{color:var(--rm);font-size:11px;line-height:1.6}#nores{padding:14px 16px;color:var(--rm);font-size:12.5px;text-align:start}.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-inline-start:0}.bar .ttl h2{margin:0;font-size:20px;font-weight:800;line-height:1.4;color:var(--tx)}.bar .dt{color:var(--mu);font-size:13px}#viewAsBtn{margin:0!important;border-radius:6px!important;border:1px solid var(--bd)!important;background:var(--card)!important;overflow:hidden}#viewAsBtn button{flex:none!important;min-height:32px!important;padding:0 14px;font-size:12.5px;border:0;border-radius:0;font-family:inherit;cursor:pointer}.panel{background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden}.ph{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd)}.ph h2{margin:0;font-size:15px;font-weight:700;color:var(--tx)}.ph .dl{color:var(--mu);font-size:12.5px;flex:1;min-width:0}a.desk{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;margin:0;width:auto;min-height:0;background:var(--ac);color:var(--acx);border-radius:6px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:none;border:0}a.desk b{color:inherit;font-size:13px;font-weight:700}a.desk i{font-style:normal;font-size:16px;line-height:1}a.desk:hover{filter:brightness(1.08)}.panel .wg{display:block;padding:0;margin:0;background:0 0;border:0}.panel .wg .wi{display:flex;align-items:center;gap:14px;padding:9px 16px;margin:0;min-height:0;border:0;border-radius:0;border-top:1px solid var(--bd);border-inline-start:4px solid transparent;background:0 0;color:var(--tx);text-decoration:none;box-shadow:none;transition:background .12s}.panel .wg .wi:first-child{border-top:0}.panel .wg .wi:hover{background:var(--soft)}.panel .wg .wi.bad{border-inline-start-color:var(--bad)}.panel .wg .wi.wa{border-inline-start-color:var(--wa)}.panel .wg .wi.ok{border-inline-start-color:var(--ok)}.panel .wg .wi i{display:none}.panel .wg .wi.ok i{display:inline-flex;flex:none;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-size:13px}.panel .wg .wi>div{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px}.panel .wg .wi b{display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:600;color:var(--tx)}.panel .wg .wi b em.n{font-style:normal;font-weight:800;font-size:22px;line-height:1.2;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}.panel .wg .wi.bad b em.n{color:var(--bad)}.panel .wg .wi.wa b em.n{color:var(--wa)}.panel .wg .wi span{display:inline;color:var(--mu);font-size:12.5px;line-height:1.6;padding:0;margin:0}.panel .wg .wi::after{content:"‹";color:var(--mu);font-size:18px;line-height:1}.panel .wg .wi:not(.bad):not(.wa) b{font-weight:600}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:0;background:0 0;border:0}.quick::before{content:"ثبت سریع";color:var(--mu);font-size:12.5px;margin-inline-end:4px}.quick a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;box-shadow:none;flex:none;width:auto}.quick a:hover{border-color:var(--ac);color:var(--ac);background:var(--card)}#myBtn{margin:0!important;width:auto!important;min-height:34px!important;padding:0 14px;font-size:13px;border-radius:6px!important;margin-inline-start:auto!important;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-family:inherit;font-weight:700;cursor:pointer}#myBtn:hover{border-color:var(--ac)}#myBtn .n{min-width:22px;padding:0 7px;font-size:12px;line-height:20px}#hr{border-radius:8px}footer{color:var(--mu);font-size:11.5px;margin-top:8px;padding-top:14px;border-top:1px solid var(--bd);text-align:start}@media (max-width:1100px){.shell{grid-template-columns:252px minmax(0,1fr)}.main{padding:20px 22px 32px}}@media (max-width:860px){.shell{display:flex;flex-direction:column}.rail{display:contents}.brand{order:1;background:var(--rail);border-bottom:0;padding:40px 16px 14px}.main{order:2;padding:16px 14px 8px;gap:14px}.mods{order:3;background:var(--rail);padding-bottom:28px;margin-top:10px}.mods .tiles{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 10px}.mods .tiles a.m{min-height:46px;background:var(--rail2)}.mods .tiles a.m b{font-size:13px}.bar .ttl h2{font-size:18px}.ph{flex-wrap:wrap}.ph .dl{order:3;flex-basis:100%}#myBtn{margin-inline-start:0!important;width:100%!important}.quick a{flex:1 1 calc(50% - 8px);justify-content:center}.quick::before{flex-basis:100%}}@media (prefers-reduced-motion:reduce){#myBtn.bad{animation:none}}.hero{position:relative;border-radius:8px;overflow:hidden}.hero[hidden]{display:none}.hero-view{position:relative;height:150px;transition:height .25s}.hero-view.tall{height:230px}.hero-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px 34px;background:linear-gradient(to left,var(--a),var(--b));color:#fff;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}.hero-s.on{opacity:1;visibility:visible}.hero-tx{order:-1;flex:1;min-width:0;max-width:580px;position:relative;z-index:1}.hero-tx small{display:block;font-size:11.5px;opacity:.78;line-height:1.5}.hero-tx b{display:block;font-size:20px;font-weight:800;line-height:1.5}.hero-tx span{display:block;font-size:14px;line-height:1.7;opacity:.95}.hero-tx a{display:inline-block;margin-top:6px;padding:1px 12px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);color:#fff;font-size:12px;text-decoration:none}.hero-tx a:hover{background:rgba(255,255,255,.26)}.hero-ctl button:focus-visible,.hero-show:focus-visible,.hero-tx a:focus-visible{outline:2px solid #fff;outline-offset:2px}.hero-art{flex:none;height:116px;width:auto;filter:drop-shadow(0 6px 10px rgba(0, 0, 0, .25))}.hero-s.on .hero-art{animation:heroF 8s ease-in-out infinite alternate}@keyframes heroF{from{transform:translateY(2px) scale(1)}to{transform:translateY(-4px) scale(1.035)}}.hero-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-s:has(.hero-ph)::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(0,0,0,.7),rgba(0,0,0,.12))}.hero-ctl{position:absolute;inset-inline:0;bottom:8px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;z-index:2}.hero-dots{display:flex;gap:6px}.hero-dots button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.42);cursor:pointer;transition:width .2s,background .2s}.hero-dots button.on{width:20px;background:#fff}.hero-x{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:0 10px;font:inherit;font-size:11px;cursor:pointer}.hero-x:hover{background:rgba(0,0,0,.32)}.hero-show{display:none;width:100%;background:0 0;border:1px dashed var(--bd);border-radius:8px;color:var(--mu);padding:4px 12px;font:inherit;font-size:12.5px;text-align:start;cursor:pointer}.hero-show:hover{color:var(--tx);border-color:var(--mu)}.hero.off .hero-view{display:none}.hero.off .hero-show{display:block}@media (max-width:640px){.hero-view{height:142px}.hero-s{padding:14px 16px 34px}.hero-art{position:absolute;inset-inline-end:-14px;bottom:-6px;height:124px;opacity:.17;filter:none}.hero-tx b{font-size:18px}.hero-tx span{font-size:13px}}@media (prefers-reduced-motion:reduce){.hero-s{transition:none}.hero-s.on .hero-art{animation:none}}@media print{.hero{display:none}}.hero-tx b.hq{font-size:16px;line-height:1.7;margin-bottom:4px}.hq-o{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:580px}.hq-b{font:inherit;font-size:13px;text-align:right;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;cursor:pointer}.hq-b:hover:not(:disabled){background:rgba(255,255,255,.26)}.hq-b:disabled{cursor:default;opacity:.75}.hq-b.ok{background:#16a34a;border-color:#bbf7d0;opacity:1}.hq-b.bad{background:#b91c1c;border-color:#fecaca;opacity:1}.hq-f{margin-top:5px;font-size:12.5px;line-height:1.7}.hero-view.tall.ans{height:330px}.hq-f a{color:#fff;text-decoration:underline}.qbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:13px}.qbar.go{border-color:#7c3aed;background:#f3ecff;color:#3b1d6e}.qbar a{background:#7c3aed;color:#fff;border-radius:8px;padding:4px 12px;text-decoration:none;font-size:13px}@media (max-width:640px){.hero-view.tall{height:330px}.hero-view.tall.ans{height:470px}.hq-o{grid-template-columns:1fr}.hero-tx b.hq{font-size:15px}}#gFav{--gc:#fbbf24}#gDaily{--gc:#2dd4bf}#gRisk{--gc:#fb923c}#gPeople{--gc:#38bdf8}#gDocs{--gc:#a78bfa}#gReports{--gc:#34d399}#mgr{--gc:#f472b6}.mods .mg h2,.mods details.grp>summary{margin:14px 8px 4px;padding:10px 12px;font-size:14px;font-weight:800;color:#fff;letter-spacing:0;background:var(--rail2);border-radius:10px;border-inline-start:4px solid var(--gc,#2dd4bf);gap:8px}.mods details.grp>summary::after{color:var(--gc,#fff);font-size:13px;margin-inline-start:auto}.mods .gn{font-size:11px;font-weight:700;background:#d97706;color:#fff;border-radius:10px;padding:0 8px;line-height:20px}.mods .gn:empty{display:none}.mods details.grp.hot-bad .gn{background:#dc2626}@keyframes hotRing{0%,100%{box-shadow:0 0 0 0 var(--hc),inset 0 0 0 1px rgba(255,255,255,.12)}50%{box-shadow:0 0 0 6px transparent,inset 0 0 0 1px rgba(255,255,255,.12)}}@keyframes hotBlink{0%,100%{opacity:1}50%{opacity:.35}}.hot{--hc:rgba(245, 158, 11, .8);--hk:#fbbf24}.hot-bad{--hc:rgba(239, 68, 68, .85);--hk:#f87171}.mods a.m.hot .im{animation:hotRing 1.3s ease-in-out infinite}.mods a.m.hot b{color:var(--hk);animation:hotBlink 1.3s ease-in-out infinite}.mods a.m.hot small{background:#d97706;animation:hotBlink 1.3s ease-in-out infinite}.mods a.m.hot-bad small{background:#dc2626}.mods details.grp.hot>summary .gn{animation:hotBlink 1.3s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.mods .gn,.mods a.m.hot .im,.mods a.m.hot b,.mods a.m.hot small{animation:none!important}}.shell{display:flex;flex-direction:column}.rail{display:contents}.brand{order:1;background:var(--rail);border-bottom:0;padding:40px 32px 14px}.mods{order:2;background:0 0;margin:0 auto;width:100%;max-width:1240px;padding:18px 32px 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}.main{order:3;margin:0 auto;max-width:1240px;padding:10px 32px 36px}.mods #gFav,.mods #nores,.mods .srch{grid-column:1/-1}.mods .srch{flex:none;max-width:420px}.mods .srch input{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.mods .mg,.mods details.grp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 10px 10px;margin:0}.mods .mg h2,.mods details.grp>summary{padding:0 6px 8px;font-size:14px;font-weight:800;color:var(--tx);cursor:default;pointer-events:none}.mods details.grp>summary::after{display:none}.mods .gt small.gs{display:none}.mods .tiles{padding:0;gap:2px}.mods .tiles a.m{color:var(--tx);min-height:48px;background:0 0}.mods .tiles a.m b{color:var(--tx);font-size:13px}.mods .tiles a.m:hover{background:var(--soft)}.mods .tiles .im{width:38px;height:38px;border-radius:10px}.mods #gSys #bkBtn,.mods #mgr #bkBtn{background:var(--soft);color:var(--tx);border-color:var(--bd)}.mods #bkMsg{color:var(--mu)}@media (max-width:860px){.brand{padding:40px 16px 14px}.mods{padding:14px 14px 4px;grid-template-columns:1fr}.main{padding:10px 14px 24px}.mods .tiles{display:flex;flex-direction:column;grid-template-columns:none;padding:0}.mods .tiles a.m{background:0 0;min-height:46px}}.mods .mg h2,.mods details.grp>summary{background:0 0!important;box-shadow:none!important;min-height:0!important}.mods .gt{color:var(--tx);font-size:14px}.mods .tiles a.m small{background:var(--soft);color:var(--mu);font-weight:400;font-size:10.5px;line-height:1.4;height:auto;padding:2px 8px;max-width:45%;white-space:normal;text-align:center}.mods .tiles a.m small:empty{display:none}.mods .tiles a.m small{padding:0 8px!important;min-height:0!important;align-self:center;line-height:1.7;border-radius:8px}@media (max-width:860px){.mods .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mods .tiles a.m{flex-direction:column;justify-content:flex-start;text-align:center;gap:4px;min-height:0;padding:8px 4px;border:1px solid var(--bd);border-radius:10px}.mods .tiles a.m b{text-align:center;font-size:12px;flex:none}.mods .tiles .im{width:40px;height:40px}.mods .tiles a.m small{display:none}}.main{order:2;padding-bottom:6px}.mods{order:3;padding-top:6px;padding-bottom:36px}.mods .srch{margin-inline-start:0}.mods::before{content:"ماژول‌ها";grid-column:1/-1;font-size:18px;font-weight:800;color:var(--tx);order:-2}.mods .srch{order:-1}.shell>footer{order:9;width:100%;max-width:1240px;margin:0 auto;padding:14px 32px 28px}@media (max-width:860px){.shell>footer{padding:14px 14px 28px}}
+/* لایهٔ تکمیلی ظاهر صفحهٔ خانه؛ فقط CSS و بدون تغییر منطق یا داده */
+:root{
+  --home-radius:14px;
+  --home-shadow:0 5px 18px rgba(15,23,42,.055);
+}
+body{background:var(--bg);}
+/* محتوای مرکزی */
+.shell>.main{
+  max-width:1320px!important;
+  margin-inline:auto!important;
+  gap:14px!important;
+}
+.bar{align-items:center!important;padding:4px 2px 2px;}
+.bar .ttl h2{font-size:21px!important;letter-spacing:-.2px;}
+.bar .dt{font-size:12px!important;}
+/* کارت وضعیت: خوانا، کم‌ارتفاع و یکپارچه */
+.panel{
+  border-radius:var(--home-radius)!important;
+  box-shadow:var(--home-shadow);
+}
+.ph{padding:12px 16px!important;min-height:56px;}
+.ph h2{font-size:15px!important;}
+.panel .wg .wi{padding:9px 16px!important;min-height:48px!important;}
+.panel .wg .wi b em.n{font-size:20px!important;}
+/* گروه‌های ماژول: کارت‌های جمع‌وجور و قابل اسکن */
+.mods{
+  max-width:1320px!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+  padding:8px 24px 24px!important;
+}
+.mods::before{font-size:17px!important;margin:2px 0 0;}
+.mods .srch{max-width:460px!important;padding:0!important;margin:0 0 2px!important;}
+.mods details.grp,.mods .mg{
+  min-width:0;
+  border:1px solid var(--bd)!important;
+  border-radius:var(--home-radius)!important;
+  background:var(--card)!important;
+  box-shadow:var(--home-shadow);
+  padding:11px 12px 10px!important;
+}
+.mods details.grp>summary,.mods .mg h2{
+  display:flex!important;
+  align-items:center;
+  min-height:34px!important;
+  margin:0 0 7px!important;
+  padding:0 2px 7px!important;
+  border-bottom:1px solid var(--bd)!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  pointer-events:none;
+}
+.mods .gt{font-size:14px!important;}
+.mods .tiles{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:5px!important;
+  padding:0!important;
+}
+.mods .tiles a.m{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0;
+  min-height:48px!important;
+  padding:5px 6px!important;
+  border:1px solid transparent!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  text-align:start!important;
+  transition:background .16s,border-color .16s,transform .16s!important;
+}
+.mods .tiles a.m:hover{
+  background:var(--soft)!important;
+  border-color:var(--bd)!important;
+  transform:translateY(-1px)!important;
+}
+.mods .tiles .im{
+  flex:none!important;
+  width:38px!important;
+  height:38px!important;
+  aspect-ratio:1!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+}
+.mods .tiles .im svg{width:100%!important;height:100%!important;display:block!important;}
+.mods .tiles a.m b{
+  min-width:0!important;
+  flex:1!important;
+  font-size:11.5px!important;
+  line-height:1.55!important;
+  text-align:start!important;
+  overflow-wrap:anywhere;
+}
+.mods .tiles a.m small{
+  display:none!important;
+}
+/* پرکاربردها و مدیریت سامانه */
+.mods #gFav,.mods #gAIPrivate{border-radius:var(--home-radius)!important;}
+.mods #gFav .tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;}
+/* ابزارها */
+.tools{gap:7px!important;}
+.quick a{border-radius:9px!important;min-height:36px!important;}
+#myBtn{border-radius:9px!important;}
+/* تبلت */
+@media(max-width:1100px){
+  .mods{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding-inline:18px!important;}
+  .shell>.main{padding-inline:18px!important;}
+}
+/* موبایل: ماژول‌ها همچنان دو ستونه و کم‌ارتفاع */
+@media(max-width:700px){
+  .shell>.main{padding:10px 12px 18px!important;gap:11px!important;}
+  .bar .ttl h2{font-size:18px!important;}
+  .mods{grid-template-columns:minmax(0,1fr)!important;padding:8px 12px 22px!important;gap:9px!important;}
+  .mods::before{font-size:16px!important;}
+  .mods details.grp,.mods .mg{padding:9px 9px 8px!important;}
+  .mods .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;}
+  .mods .tiles a.m{min-height:46px!important;padding:4px!important;gap:6px!important;}
+  .mods .tiles .im{width:34px!important;height:34px!important;}
+  .mods .tiles a.m b{font-size:11px!important;}
+  .ph{padding:10px 12px!important;}
+  .panel .wg .wi{padding:8px 12px!important;}
+  .quick a{flex:1 1 calc(50% - 6px)!important;justify-content:center;}
+}
+@media(max-width:360px){
+  .mods .tiles .im{width:30px!important;height:30px!important;}
+  .mods .tiles a.m b{font-size:10.5px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  .mods .tiles a.m{transition:none!important;}
+}
+
+/* نقطه‌های بنر ایمنی: قاعده‌ی عمومی حداقل ارتفاع ۴۰px دکمه‌ها نباید آن‌ها را میله کند */
+.hero-dots{align-items:center}
+.hero-dots button{min-height:0!important;min-width:0!important;height:7px;flex:none}
+
+/* Offline demo shell */
+#demoNotice{position:sticky;top:0;z-index:900;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:12px;padding:8px 14px;margin:0 0 12px;font-size:12px}
+#demoModal{position:fixed;inset:0;z-index:2000;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:14px}
+#demoModal.open{display:flex}#demoPanel{width:min(1100px,100%);max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--tx,#0f172a);border-radius:16px;padding:18px;border:1px solid var(--bd,#ddd);box-shadow:0 20px 70px #0004}
+.dmHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.dmHead h2{font-size:19px;margin:0}.dmBtn{border:1px solid var(--ac);background:var(--ac);color:white;border-radius:9px;padding:7px 13px;font:inherit;cursor:pointer}.dmBtn.alt{background:transparent;color:var(--ac)}
+.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:14px 0}.dmStat,.dmGuide{border:1px solid var(--bd);background:var(--soft);border-radius:10px;padding:10px}.dmForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}.dmForm label{font-size:12px;color:var(--mu)}.dmForm input,.dmForm select,.dmForm textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:13px}.dmTable{width:100%;border-collapse:collapse;font-size:12px}.dmTable th,.dmTable td{padding:8px;border-bottom:1px solid var(--bd);text-align:right}.dmTable th{color:var(--ac);white-space:nowrap}.dmTableWrap{overflow:auto}.dmGuide{margin:12px 0;font-size:13px;line-height:1.9}.dmActions{display:flex;gap:8px;flex-wrap:wrap}.dmEmpty{padding:20px;text-align:center;color:var(--mu)}
+@media(max-width:600px){#demoPanel{padding:12px}.dmTable{min-width:650px}}
 </style></head>
-<body><div class="app">
-<header class="top"><div class="brand"><div class="logo">H</div><div><h1>HSE360</h1><p>سامانه یکپارچه مدیریت ایمنی، بهداشت و محیط زیست</p></div></div><div class="actions"><button class="btn" onclick="exportData()">خروجی اطلاعات</button><button class="btn danger" onclick="resetDemo()">بازنشانی دمو</button></div></header>
-<div class="banner">نسخه نمایشی مستقل — تمام اطلاعات ساختگی است. داده‌ها فقط در حافظه همین مرورگر ذخیره می‌شوند و هیچ ارتباطی با سامانه یا پایگاه داده خوارزمی ندارند.</div>
-<div class="layout"><aside class="side"><h3>فضای کاری</h3><nav class="nav" id="nav">
-<button class="active" data-page="home">▦ نمای کلی</button><button data-page="inspections">☑ بازرسی‌ها</button><button data-page="actions">◎ اقدامات اصلاحی</button><button data-page="risks">⚠ ارزیابی ریسک</button><button data-page="training">▤ آموزش</button><button data-page="incidents">✚ حوادث</button><button data-page="employees">♙ کارکنان</button><button data-page="modules">▦ همه ماژول‌ها</button></nav><h3 style="margin-top:18px">وضعیت نسخه</h3><div class="muted" style="font-size:11px;padding:0 8px">حالت آزمایشی · ذخیره‌سازی محلی</div></aside>
-<main class="main">
-<section id="page-home">
-<div class="stats"><div class="stat"><span>بازرسی‌های ثبت‌شده</span><strong id="sIns">24</strong><em>در دوره جاری</em></div><div class="stat"><span>اقدامات باز</span><strong id="sAct">8</strong><em>نیازمند پیگیری</em></div><div class="stat"><span>ریسک‌های بالا</span><strong id="sRisk">6</strong><em>در ارزیابی ریسک</em></div><div class="stat"><span>ساعات آموزش</span><strong>186</strong><em>در سال جاری</em></div></div>
-<div class="grid2"><div class="panel"><div class="panelhead"><h2>وضعیت اقدامات اصلاحی</h2><span class="pill amber">نمای آزمایشی</span></div><div class="barrow"><span>انجام‌شده</span><div class="bar"><i style="width:68%"></i></div><b>68%</b></div><div class="barrow"><span>در حال پیگیری</span><div class="bar"><i style="width:22%;background:#d69a35"></i></div><b>22%</b></div><div class="barrow"><span>معوق</span><div class="bar"><i style="width:10%;background:#d9485f"></i></div><b>10%</b></div></div>
-<div class="panel"><div class="panelhead"><h2>نمای سریع HSE</h2></div><div class="barrow"><span>ایمنی</span><div class="bar"><i style="width:82%"></i></div><b>82%</b></div><div class="barrow"><span>بهداشت</span><div class="bar"><i style="width:74%"></i></div><b>74%</b></div><div class="barrow"><span>محیط زیست</span><div class="bar"><i style="width:91%"></i></div><b>91%</b></div></div></div>
-<div class="panel"><div class="panelhead"><h2>آخرین بازرسی‌ها</h2><button class="btn" onclick="showPage('inspections')">مشاهده همه</button></div><div class="tablewrap"><table><thead><tr><th>عنوان</th><th>واحد</th><th>تاریخ</th><th>وضعیت</th></tr></thead><tbody id="homeIns"></tbody></table></div></div>
-<div class="panel"><div class="panelhead"><h2>دسترسی سریع به ماژول‌ها</h2></div><div class="modulegrid" id="quickModules"></div></div>
+<body><div id="demoNotice">نسخه نمایشی مستقل — داده‌ها ساختگی‌اند و فقط در همین مرورگر ذخیره می‌شوند. برای بازگشت به داده اولیه از «بازنشانی دمو» استفاده کنید.</div>
+<div class="shell">
+
+<aside class="rail">
+  <header class="brand">
+    <span class="plate"><img src="" alt="گسترش فناوری خوارزمی" onerror="this.style.display='none'"></span>
+    <div>
+      <h1>نرم‌افزار جامع HSE</h1>
+      <div class="mu">گسترش فناوری خوارزمی</div>
+      <div class="mu" style="margin-top:3px;font-size:12px">طراح: <b style="color:var(--ac)">محمد الله رضایی</b></div>
+    </div>
+  </header>
+  <nav class="mods" aria-label="ماژول‌ها">
+    <div class="srch"><input id="q" type="search" placeholder="جستجوی ماژول…" autocomplete="off" aria-label="جستجوی ماژول"><kbd aria-hidden="true">/</kbd></div>
+<section class="mg grp" id="gFav" hidden><h2>⭐ پرکاربردها</h2><div class="tiles" id="favT"></div></section>
+<!-- گروه‌بندی بر اساس کار: هر ماژول فقط در یک گروه است؛ لینک‌ها و نشانی‌ها همان‌طور مانده تا پنهان‌سازی auth.js کار کند -->
+<details class="card grp" id="gDaily" open>
+  <summary><span class="gt">📋 کار روزانه و بازرسی<small class="gs">بازرسی و چک‌لیست · گزارش کار روزانه · پیگیری و اقدام اصلاحی</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="بازرسی چک لیست عدم انطباق ممیزی پیگیری"><span class="im" style="--g:linear-gradient(135deg,#2dd4bf,#0f766e)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="49" y="8" width="62" height="68" rx="8" fill="#fff"/><rect x="66" y="4" width="28" height="12" rx="5" fill="#0f766e"/><path d="m61 32 5 5 9-11m-14 25 5 5 9-11" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round"/><path d="M84 33h20M84 51h20" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><path d="m61 65 5 5 9-11" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round"/></svg></span><b>بازرسی و عدم‌انطباق</b><small id="mChk"></small></a>
+    <a class="m" href="#demo-module" data-k="گزارش کارهای روزانه ثبت کار عکس خوداظهاری شارژ کپسول اقدامات"><span class="im" style="--g:linear-gradient(135deg,#34d399,#047857)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="40" y="10" width="80" height="64" rx="8" fill="#fff"/><rect x="40" y="10" width="80" height="15" rx="7" fill="#0e7490"/><circle cx="54" cy="18" r="3" fill="#fbbf24"/><rect x="52" y="34" width="10" height="10" rx="2" fill="#a7f3d0"/><path d="m54 39 2 2 4-5" stroke="#059669" stroke-width="2" fill="none"/><rect x="69" y="36" width="37" height="5" rx="2.5" fill="#94a3b8"/><rect x="52" y="51" width="10" height="10" rx="2" fill="#a7f3d0"/><path d="m54 56 2 2 4-5" stroke="#059669" stroke-width="2" fill="none"/><rect x="69" y="53" width="30" height="5" rx="2.5" fill="#94a3b8"/></svg></span><b>گزارش کارهای روزانه</b></a>
+    <a class="m" href="#demo-module" data-k="بازدید تاییدی هفتگی مدیر صحه گذاری کارشناس"><span class="im" style="--g:linear-gradient(135deg,#2dd4bf,#115e59)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="42" y="12" width="76" height="62" rx="7" fill="#fff"/><path d="M42 29h76" stroke="#0e7490" stroke-width="8"/><path d="M59 7v15m42-15v15" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="#bae6fd"><rect x="55" y="39" width="12" height="10" rx="2"/><rect x="74" y="39" width="12" height="10" rx="2"/><rect x="93" y="39" width="12" height="10" rx="2"/></g><path d="m74 60 7 6 13-14" fill="none" stroke="#0e7490" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>بازدید تاییدی هفتگی</b></a>
+    <a class="m" href="#demo-module" data-k="مرکز اقدام اولویت بندی پیگیری تشدید تاخیر معوق مسئول مهلت"><span class="im" style="--g:linear-gradient(135deg,#ef4444,#7f1d1d)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 10 91 32 115 35 97 52 101 75 80 64 59 75 63 52 45 35 69 32Z" fill="#fff"/><circle cx="80" cy="44" r="12" fill="#0f766e"/><path d="m74 44 4 4 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>مرکز اقدام</b><small id="mAct">اولویت‌ها و تأخیرها</small></a>
+    <a class="m" href="#demo-module" data-roles="manager" data-k="آزمایشگاه یکپارچه سازی ماژول ها ممیزی معماری پرونده های مشترک"><span class="im" style="--g:linear-gradient(135deg,#0f766e,#164e63)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="24" y="18" width="46" height="48" rx="7" fill="#fff"/><rect x="90" y="18" width="46" height="48" rx="7" fill="#d1fae5"/><path d="M70 42h20m-7-7 7 7-7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 32h24M35 42h24M35 52h16M101 32h24M101 42h24M101 52h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg></span><b>آزمایشگاه یکپارچه‌سازی</b><small>بررسی و مقایسه پرونده‌های مشترک</small></a>\n    <a class="m" href="#demo-module" data-roles="manager" data-k="رادار سررسیدها موعد مهلت تقویم سررسید بدون تاریخ معوق"><span class="im" style="--g:linear-gradient(135deg,#f59e0b,#92400e)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="36" y="13" width="88" height="60" rx="8" fill="#fff"/><rect x="36" y="13" width="88" height="15" rx="7" fill="#fb923c"/><path d="M54 8v14m52-14v14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="#fed7aa"><rect x="49" y="37" width="14" height="12" rx="2"/><rect x="70" y="37" width="14" height="12" rx="2"/><rect x="91" y="37" width="14" height="12" rx="2"/></g><circle cx="103" cy="57" r="14" fill="#0e7490"/><path d="M103 48v9l6 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><b>سررسیدها و پیگیری</b><small>چه چیزی کی می‌رسد</small></a>
+    <a class="m" href="#demo-module" data-k="پیگیری عدم انطباق واحد فنی نامه اکسل معوق اعلان"><span class="im" style="--g:linear-gradient(135deg,#fb923c,#9a3412)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M47 59a33 33 0 0 1 66 0Z" fill="#fef3c7" stroke="#fff" stroke-width="3"/><path d="M80 26v32M49 52h62" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><path d="m112 24 13 13-13 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>پیگیری با واحد فنی</b><small id="techMeta"></small></a>
+  </div>
+</details>
+<details class="card grp" id="gHealth" open>
+  <summary><span class="gt">🩺 بهداشت حرفه‌ای و سلامت<small class="gs">پایش عوامل زیان‌آور · بهداری و سلامت شغلی · ارگونومی</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="آلاینده سنجی صدا روشنایی شیمیایی ppm dBA لوکس TWA طب کار محیط"><span class="im" style="--g:linear-gradient(135deg,#8b5cf6,#4c1d95)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="28" y="12" width="104" height="60" rx="8" fill="#fff"/><rect x="37" y="20" width="86" height="12" rx="4" fill="#d1fae5"/><path d="M40 53h14l8-16 12 28 12-22 10 10 9-18 9 18h13" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="26" r="3" fill="#059669"/><circle cx="64" cy="26" r="3" fill="#f59e0b"/><circle cx="74" cy="26" r="3" fill="#ef4444"/></svg></span><b>آلاینده‌سنجی</b><small>صدا، روشنایی، شیمیایی</small></a>
+    <a class="m" href="#demo-module" data-k="پایش بیماری شغلی بروز شیوع بیماری ناشی از کار ماده ۹۲ گزارش سنواتی علت یابی موارد مشروط"><span class="im" style="--g:linear-gradient(135deg,#14b8a6,#115e59)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="28" y="10" width="65" height="64" rx="7" fill="#fff"/><rect x="39" y="19" width="43" height="7" rx="3" fill="#5eead4"/><path d="M39 35h43M39 43h24M39 51h43" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><path d="M44 65h10m6 0h10m6 0h6" stroke="#14b8a6" stroke-width="4" stroke-linecap="round"/><circle cx="111" cy="43" r="25" fill="#d1fae5" stroke="#fff" stroke-width="3"/><path d="M111 26v34m-17-17h34" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="111" cy="43" r="12" fill="#fff" opacity=".55"/><path d="m128 61 12 12" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M107 34h8m-8 18h8" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/></svg></span><b>پایش بیماری‌های شغلی</b><small>بروز، شیوع و علت‌یابی</small></a>
+    <a class="m" href="#demo-module" data-roles="manager,expert" data-k="ارگونومی اصلاحات اقدام اصلاحی عکس قبل بعد RULA REBA ROSA"><span class="im" style="--g:linear-gradient(135deg,#0f766e,#164e63)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="92" y="10" width="48" height="30" rx="4" fill="#dbeafe" stroke="#fff" stroke-width="2"/><rect x="98" y="16" width="36" height="18" rx="2" fill="#60a5fa"/><path d="M116 40v7m-11 0h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="22" y="58" width="116" height="7" rx="3" fill="#fff"/><path d="M34 65v12m93-12v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="42" y="43" width="39" height="8" rx="3" fill="#fbbf24"/><circle cx="57" cy="23" r="9" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M46 35q11-9 22 0l8 14H44Z" fill="#34d399" stroke="#fff" stroke-width="2"/><path d="M49 48 39 57m29-9 12 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M56 50v8m13-8v8" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><rect x="28" y="30" width="8" height="24" rx="4" fill="#64748b"/><circle cx="32" cy="28" r="6" fill="#fcd34d"/><path d="M24 26h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><b>پیگیری اصلاحات ارگونومی</b><small>اقدام اصلاحی، عکس قبل و بعد، ارزیابی مجدد و گزارش‌ها</small></a>
+  </div>
+</details>
+<details class="card grp" id="gRisk" open>
+  <summary><span class="gt">⚠️ ایمنی و مدیریت ریسک<small class="gs">ارزیابی ریسک · تجهیزات · مواد شیمیایی و گازها · رفتار ایمن</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="ریسک ارزیابی ریسک ماتریس خطر شناسایی"><span class="im" style="--g:linear-gradient(135deg,#fb923c,#dc2626)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><rect x="26" y="14" width="16" height="16" rx="3" fill="#fde047"/><rect x="44" y="14" width="16" height="16" rx="3" fill="#fb923c"/><rect x="62" y="14" width="16" height="16" rx="3" fill="#ef4444"/><rect x="26" y="32" width="16" height="16" rx="3" fill="#86efac"/><rect x="44" y="32" width="16" height="16" rx="3" fill="#fde047"/><rect x="62" y="32" width="16" height="16" rx="3" fill="#fb923c"/><rect x="26" y="50" width="16" height="16" rx="3" fill="#86efac"/><rect x="44" y="50" width="16" height="16" rx="3" fill="#86efac"/><rect x="62" y="50" width="16" height="16" rx="3" fill="#fde047"/><path d="M116 26 L138 66 H94 Z" fill="#fff" stroke="#b91c1c" stroke-width="4" stroke-linejoin="round"/><rect x="114.2" y="38" width="3.6" height="14" rx="1.8" fill="#b91c1c"/><circle cx="116" cy="59" r="2.6" fill="#b91c1c"/></svg></span><b>ثبت و ارزیابی ریسک</b><small id="mRisk"></small></a>
+    <a class="m" href="#demo-module" data-k="تجهیزات ماشین آلات بازرسی دوره ای کپسول"><span class="im" style="--g:linear-gradient(135deg,#64748b,#1e293b)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><g transform="translate(62 44)"><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(0)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(45)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(90)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(135)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(180)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(225)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(270)" fill="#fff"/><rect x="-5" y="-25" width="10" height="13" rx="2.5" transform="rotate(315)" fill="#fff"/><circle r="19" fill="#fff"/><circle r="8.0" fill="#475569"/></g><g transform="translate(98 26)"><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(0)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(45)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(90)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(135)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(180)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(225)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(270)" fill="#fff"/><rect x="-5" y="-16" width="10" height="13" rx="2.5" transform="rotate(315)" fill="#fff"/><circle r="10" fill="#fff"/><circle r="4.2" fill="#475569"/></g><g transform="translate(118 52) rotate(38)"><rect x="-4.5" y="-2" width="9" height="34" rx="4.5" fill="#fff"/><circle cx="0" cy="-8" r="11" fill="none" stroke="#fff" stroke-width="7"/></g></svg></span><b>تجهیزات و تاییدیه‌های فنی</b></a>
+    <a class="m" href="#demo-module" data-k="مواد شیمیایی گاز msds برگه ایمنی ناسازگاری"><span class="im" style="--g:linear-gradient(135deg,#a855f7,#581c87)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><rect x="66" y="12" width="28" height="6" rx="3" fill="#fff"/><path d="M70 18 H90 V34 L108 64 Q113 73 103 73 H57 Q47 73 52 64 L70 34 Z" fill="#fff" opacity=".96"/><path d="M59 54 H101 L108 64 Q113 73 103 73 H57 Q47 73 52 64 Z" fill="#34d399"/><circle cx="72" cy="62" r="3.2" fill="#fff" opacity=".85"/><circle cx="86" cy="58" r="2.2" fill="#fff" opacity=".85"/><circle cx="92" cy="66" r="3" fill="#fff" opacity=".85"/><circle cx="78" cy="26" r="2.4" fill="#a78bfa"/><circle cx="84" cy="40" r="1.8" fill="#a78bfa"/><g transform="translate(130 30) rotate(45)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#fbbf24"/></g><rect x="128.4" y="22" width="3.2" height="10" rx="1.6" fill="#78350f"/><circle cx="130" cy="37" r="2" fill="#78350f"/><g stroke="#fff" stroke-width="2.4" opacity=".85"><line x1="26" y1="44" x2="38" y2="34"/><line x1="38" y1="34" x2="50" y2="42"/></g><circle cx="26" cy="44" r="5" fill="#fff" opacity=".9"/><circle cx="38" cy="34" r="6" fill="#fbbf24"/><circle cx="50" cy="42" r="4" fill="#fff" opacity=".9"/></svg></span><b>مواد شیمیایی و گازها</b><small id="mChem"></small></a>
+    <a class="m" href="#demo-module" data-k="ایمنی رفتاری مشاهده رفتار ریشه یابی bbs فرهنگ منصفانه ماسک نمیزند چرا اخطار"><span class="im" style="--g:linear-gradient(135deg,#22d3ee,#0e7490)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M22 42Q80 4 138 42Q80 80 22 42Z" fill="#fff"/><circle cx="80" cy="42" r="25" fill="#bfdbfe"/><circle cx="80" cy="42" r="15" fill="#2563eb"/><circle cx="80" cy="42" r="7" fill="#fff"/><path d="m69 43 6 6 13-15" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 17 42 27m88-10-12 10" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/></svg></span><b>ایمنی رفتاری و ریشه‌یابی</b><small id="mBeh"></small></a>
+  </div>
+</details>
+<details class="card grp" id="gEmergency" open>
+  <summary><span class="gt">🚨 حوادث و شرایط اضطراری<small class="gs">کارت‌های خطر و پیشنهاد · ثبت و پیگیری حوادث</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="کارت خطر شبه حادثه پیشنهاد near miss"><span class="im" style="--g:linear-gradient(135deg,#fbbf24,#ea580c)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><g transform="translate(80 44)"><rect x="-32" y="-24" width="64" height="44" rx="7" fill="#fff" opacity=".45" transform="rotate(-14)"/><rect x="-32" y="-24" width="64" height="44" rx="7" fill="#fff" opacity=".7" transform="rotate(7)"/><rect x="-32" y="-22" width="64" height="44" rx="7" fill="#fff"/><path d="M-14 6 L-4 -12 L6 6 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/><rect x="-5.2" y="-7" width="2.4" height="7" rx="1.2" fill="#fff"/><circle cx="-4" cy="3" r="1.5" fill="#fff"/><rect x="12" y="-12" width="14" height="4" rx="2" fill="#cbd5e1"/><rect x="12" y="-4" width="14" height="4" rx="2" fill="#cbd5e1"/><rect x="-24" y="12" width="48" height="4" rx="2" fill="#e2e8f0"/></g></svg></span><b>کارت‌های خطر و پیشنهاد</b><small id="mCard"></small></a>
+    <a class="m" href="#demo-module" data-k="بهداری مراجعه حادثه معاینه طب کار پزشکی دارو استعلاجی پیگیری سوابق"><span class="im" style="--g:linear-gradient(135deg,#fb7185,#9f1239)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="43" y="13" width="74" height="59" rx="10" fill="#fff"/><rect x="56" y="7" width="48" height="13" rx="6" fill="#fda4af"/><rect x="72" y="27" width="16" height="37" rx="4" fill="#e11d48"/><rect x="61" y="38" width="38" height="15" rx="4" fill="#e11d48"/><path d="M25 53h12l6-12 8 23 8-14 7 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="129" cy="27" r="14" fill="#ffe4e6" stroke="#fff" stroke-width="2"/><path d="M129 18v18m-9-9h18" stroke="#be123c" stroke-width="4" stroke-linecap="round"/><path d="M53 72h54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><b>بهداری و حوادث</b><small id="mClinic"></small></a>
+  </div>
+</details>
+<details class="card grp" id="gPeople" open>
+  <summary><span class="gt">👥 پرسنل و آموزش<small class="gs">پرونده پرسنل · آموزش و آزمون · پیمانکاران و ارتباطات</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="پرونده پرسنل کارمند بانک اطلاعات نیرو"><span class="im" style="--g:linear-gradient(135deg,#3b82f6,#1e3a8a)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="47" y="7" width="66" height="70" rx="8" fill="#fff"/><circle cx="80" cy="29" r="12" fill="#93c5fd"/><path d="M59 65c0-13 8-21 21-21s21 8 21 21" fill="#2563eb"/><path d="M55 14h12m26 0h12" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="59" y="69" width="42" height="3" rx="1.5" fill="#cbd5e1"/></svg></span><b>پرونده پرسنل</b></a>
+    <a class="m" href="#demo-module" data-k="آموزش دوره کلاس ایمنی ثبت آموزش"><span class="im" style="--g:linear-gradient(135deg,#818cf8,#3730a3)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><polygon points="80,16 122,34 80,52 38,34" fill="#fff"/><path d="M58 44 V58 Q80 70 102 58 V44 L80 54 Z" fill="#fff" opacity=".88"/><line x1="118" y1="36" x2="118" y2="58" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><circle cx="118" cy="61" r="4" fill="#fbbf24"/></svg></span><b>آموزش HSE</b></a>
+    <a class="m" href="#demo-module" data-k="آزمون چالش نکته ایمنی ماهانه نمره سوال quiz"><span class="im" style="--g:linear-gradient(135deg,#a855f7,#581c87)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M38 14h78a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H72L51 78V66H38a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8Z" fill="#fff"/><circle cx="63" cy="40" r="14" fill="#0e7490"/><path d="M58 36a5 5 0 1 1 7 4c-3 2-4 3-4 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="61" cy="51" r="2" fill="#fff"/><rect x="84" y="32" width="27" height="5" rx="2.5" fill="#a5b4fc"/><rect x="84" y="43" width="22" height="5" rx="2.5" fill="#cbd5e1"/></svg></span><b>آزمون و چالش ایمنی</b></a>
+    <a class="m" href="#demo-module" data-k="اخطار انضباطی تذکر سوابق"><span class="im" style="--g:linear-gradient(135deg,#f87171,#7f1d1d)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><rect x="78" y="14" width="4" height="52" rx="2" fill="#fff"/><rect x="60" y="64" width="40" height="7" rx="3.5" fill="#fff"/><circle cx="80" cy="13" r="4.5" fill="#fff"/><line x1="40" y1="26" x2="120" y2="26" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g stroke="#fff" stroke-width="2.2"><line x1="40" y1="26" x2="29" y2="50"/><line x1="40" y1="26" x2="51" y2="50"/><line x1="120" y1="26" x2="109" y2="50"/><line x1="120" y1="26" x2="131" y2="50"/></g><path d="M25 50 H55 Q53 61 40 61 Q27 61 25 50 Z" fill="#fff"/><path d="M105 50 H135 Q133 61 120 61 Q107 61 105 50 Z" fill="#fff"/></svg></span><b>اخطار و تشویق (ثبت و سوابق)</b><small id="ekhtarMeta"></small></a>
+    <a class="m" href="#demo-module" data-k="پیمانکار پیمانکاران ورود خروج چک لیست اخطار پروژه"><span class="im" style="--g:linear-gradient(135deg,#f59e0b,#92400e)"><svg viewBox="0 0 160 84" aria-hidden="true"><g fill="#fff"><circle cx="58" cy="28" r="10"/><circle cx="102" cy="28" r="10"/><path d="M38 68c0-17 8-26 20-26s20 9 20 26Zm44 0c0-17 8-26 20-26s20 9 20 26Z"/></g><path d="M44 27a14 14 0 0 1 28 0m-31 3h34M88 27a14 14 0 0 1 28 0m-31 3h34" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><path d="M80 17v51" stroke="#0f766e" stroke-width="3" stroke-dasharray="3 4"/></svg></span><b>پیمانکاران</b></a>
+    <a class="m" href="#demo-module" data-k="لیست تلفن داخلی شماره تماس مخابرات واحد"><span class="im" style="--g:linear-gradient(135deg,#10b981,#065f46)"><svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="22" cy="12" r="26" fill="#fff" opacity=".10"/><circle cx="150" cy="78" r="36" fill="#fff" opacity=".10"/><circle cx="132" cy="10" r="8" fill="#fff" opacity=".12"/><rect x="56" y="8" width="48" height="68" rx="9" fill="#fff"/><rect x="62" y="16" width="36" height="34" rx="4" fill="#99f6e4"/><g fill="#0e7490"><circle cx="69" cy="58" r="3"/><circle cx="80" cy="58" r="3"/><circle cx="91" cy="58" r="3"/><circle cx="69" cy="67" r="3"/><circle cx="80" cy="67" r="3"/><circle cx="91" cy="67" r="3"/></g><path d="M74 24 q-3 0 -2 5 q3 9 11 13 q5 2 5 -2 l-3 -4 l-4 2 q-4 -3 -6 -7 l2 -3 l-2 -4 z" fill="#0e7490"/></svg></span><b>لیست تلفن داخلی</b></a>
+  </div>
+</details>
+<details class="card grp" id="gReports" open>
+  <summary><span class="gt">📊 مدیریت و گزارش‌ها<small class="gs">مستندات و الزامات · کمیته‌ها و اهداف · گزارش‌ها و مدیریت سامانه</small></span></summary>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-k="کتابخانه دستورالعمل hse تک برگی چاپ دانلود word pdf لیفتراک ارتفاع کار گرم اتوکلاو"><span class="im" style="--g:linear-gradient(135deg,#6366f1,#312e81)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 20C63 8 43 10 31 16v54c17-7 34-5 49 6Zm0 0c17-12 37-10 49-4v54c-17-7-34-5-49 6Z" fill="#fff"/><path d="M43 29h25m-25 10h25m-25 10h20m27-20h25m-25 10h25m-25 10h20" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/><path d="M80 20v56" stroke="#cbd5e1" stroke-width="2"/></svg></span><b>کتابخانه دستورالعمل‌ها</b></a>
+    <a class="m" href="#demo-module" data-k="دستورالعمل برنامه تدوین دستورالعمل hse روش اجرایی مدیریت حوادث پیمانکاران دستگاه فرایند"><span class="im" style="--g:linear-gradient(135deg,#14b8a6,#134e4a)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="61" y="6" width="38" height="16" rx="5" fill="#fff"/><rect x="24" y="60" width="38" height="16" rx="5" fill="#fff"/><rect x="98" y="60" width="38" height="16" rx="5" fill="#fff"/><rect x="61" y="37" width="38" height="16" rx="5" fill="#fde68a"/><path d="M80 22v15m-37 0h74m-74 0v23m74-23v23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="m76 31 4 5 4-5" fill="none" stroke="#0f766e" stroke-width="2.5"/></svg></span><b>برنامه دستورالعمل‌ها</b></a>
+    <a class="m" href="#demo-module" data-k="تعهدات دوره ای سنجش آلاینده مانور ممیزی بازنگری قانونی مجوز ارت کالیبراسیون موعد"><span class="im" style="--g:linear-gradient(135deg,#0ea5e9,#1e3a8a)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="33" y="15" width="94" height="58" rx="8" fill="#fff"/><rect x="33" y="15" width="94" height="15" rx="7" fill="#38bdf8"/><path d="M51 9v14m58-14v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="48" y="39" width="20" height="17" rx="3" fill="#dbeafe"/><path d="m52 47 4 4 8-9" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><rect x="78" y="40" width="33" height="5" rx="2.5" fill="#94a3b8"/><rect x="78" y="51" width="25" height="5" rx="2.5" fill="#cbd5e1"/><circle cx="112" cy="63" r="8" fill="#f59e0b"/></svg></span><b>تعهدات دوره‌ای</b><small id="mObl"></small></a>
+    <a class="m" href="#demo-module" data-k="کمیته حفاظت فنی صورتجلسه اداره کار مرکز بهداشت مستندات بایگانی نامه رسید"><span class="im" style="--g:linear-gradient(135deg,#eab308,#854d0e)"><svg viewBox="0 0 160 84" aria-hidden="true"><ellipse cx="80" cy="55" rx="47" ry="16" fill="#fff"/><rect x="48" y="42" width="64" height="8" rx="4" fill="#bfdbfe"/><g fill="#fff" stroke="#1d4ed8" stroke-width="2"><circle cx="45" cy="20" r="9"/><circle cx="80" cy="13" r="9"/><circle cx="115" cy="20" r="9"/></g><path d="M32 43c0-10 5-15 13-15s13 5 13 15m9-12c0-10 5-15 13-15s13 5 13 15m9 12c0-10 5-15 13-15s13 5 13 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span><b>کمیته حفاظت فنی و مستندات</b></a>
+    <a class="m" href="#demo-module" data-k="اهداف سالانه برنامه عملیاتی شاخص عملکرد HSE ۱۴۰۶"><span class="im" style="--g:linear-gradient(135deg,#14b8a6,#115e59)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M34 65 80 13l46 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 13v56" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><circle cx="80" cy="40" r="16" fill="#fef08a"/><circle cx="80" cy="40" r="7" fill="#0f766e"/><path d="m80 40 29-23" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="m101 17 8 0 0 8" fill="none" stroke="#fff" stroke-width="3"/></svg></span><b>اهداف و برنامه HSE</b><small>اهداف سالانه ۱۴۰۶</small></a>
+    <a class="m" href="#demo-module" data-k="گزارش مدیریتی یکپارچه ارائه مدیریت اسلاید گزارش ماهانه hse دوره‌ای امتیاز نقاط ضعف"><span class="im" style="--g:linear-gradient(135deg,#e879f9,#86198f)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="25" y="12" width="110" height="60" rx="8" fill="#fff"/><rect x="36" y="22" width="30" height="17" rx="4" fill="#dbeafe"/><rect x="72" y="22" width="52" height="17" rx="4" fill="#d1fae5"/><rect x="36" y="45" width="88" height="20" rx="4" fill="#f1f5f9"/><path d="M42 59v-6h8v6m6 0V49h8v10m7 0V54h8v5" fill="#2563eb"/><path d="M85 59h31" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="31" r="4" fill="#0f766e"/><path d="m106 31 5-5 7 7" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>مرکز گزارش جامع</b></a>
+    <a class="m" href="#demo-module" data-k="گزارش واحد outlook ایمیل کارنامه نامه سرپرست"><span class="im" style="--g:linear-gradient(135deg,#60a5fa,#1e40af)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="28" y="11" width="104" height="62" rx="8" fill="#fff"/><rect x="28" y="11" width="104" height="14" rx="7" fill="#7c3aed"/><rect x="39" y="33" width="30" height="30" rx="4" fill="#ede9fe"/><path d="M45 55v-8h6v8m5 0V40h6v15" fill="#7c3aed"/><rect x="77" y="34" width="43" height="5" rx="2.5" fill="#a78bfa"/><rect x="77" y="45" width="35" height="5" rx="2.5" fill="#cbd5e1"/><rect x="77" y="56" width="28" height="5" rx="2.5" fill="#cbd5e1"/></svg></span><b>گزارش جامع / واحدها</b></a>
+    <a class="m" href="#demo-module" data-k="شاخص حوادث afr asr fsi safe-t ساعت کارکرد نفر ساعت ضریب تکرار شدت"><span class="im" style="--g:linear-gradient(135deg,#fb923c,#c2410c)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="28" y="12" width="104" height="60" rx="8" fill="#fff"/><rect x="39" y="22" width="22" height="18" rx="3" fill="#fee2e2"/><path d="M50 26v7m-4-3h8" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><rect x="68" y="22" width="53" height="18" rx="3" fill="#dbeafe"/><path d="M76 35v-6m8 6v-9m8 9v-4m8 4v-8m8 8v-5" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><path d="M40 58h10l8-9 10 12 12-16 12 11 10-7 9 8h10" fill="none" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>کارکرد و شاخص حوادث</b></a>
+    <a class="m" href="#demo-module" data-k="ارزیابی واحد امتیاز ایمنی مشارکت واحدهای کارخانه تشویق پاداش شایستگی پرسنل"><span class="im" style="--g:linear-gradient(135deg,#a3e635,#4d7c0f)"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="25" y="12" width="110" height="60" rx="8" fill="#fff"/><rect x="35" y="22" width="34" height="40" rx="5" fill="#d1fae5"/><path d="M42 55V45h7v10m5 0V36h7v19" fill="#059669"/><circle cx="100" cy="42" r="21" fill="#fef3c7"/><path d="M100 27v15l11 7" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><path d="M83 32a21 21 0 0 1 34 0" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><rect x="80" y="64" width="41" height="4" rx="2" fill="#cbd5e1"/></svg></span><b>ارزیابی واحدهای کارخانه</b></a>
+    <a class="m" href="#demo-module" data-roles="manager" data-k="نفر نمونه شایستگی تشویق پرسنل امتیاز حدنصاب رتبه بندی مشارکت ایمنی پاداش">
+      <span class="im" style="--g:linear-gradient(135deg,#fbbf24,#92400e)"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M57 10h46v22c0 17-10 26-23 26S57 49 57 32Z" fill="#fef3c7" stroke="#fff" stroke-width="3"/><path d="M57 18H39v9c0 12 8 17 20 17m44-26h18v9c0 12-8 17-20 17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M80 58v12m-18 4h36" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m80 17 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#f59e0b"/></svg></span><b>ارزیابی واحد HSE</b></a>
+    <a class="m" href="#demo-module" data-k="نبض فرهنگ ایمنی پرسشنامه ناشناس شکاف ادراک کارگر سرپرست سنجش فرهنگ نردبان NOSACQ"><span class="im" style="--g:linear-gradient(135deg,#f472b6,#9d174d)"><svg viewBox="0 0 160 84" aria-hidden="true"><g fill="#fff"><circle cx="48" cy="30" r="10"/><circle cx="80" cy="21" r="12"/><circle cx="112" cy="30" r="10"/><path d="M27 69c0-15 8-24 21-24s21 9 21 24Zm30 0c0-18 9-29 23-29s23 11 23 29Zm34 0c0-15 8-24 21-24s21 9 21 24Z"/></g><path d="M55 55h50" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><path d="m72 55 6-8 7 13 6-9" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>نبض فرهنگ ایمنی</b></a>
+    <a class="m" href="#demo-module" data-admin-only="true" data-k="مرکز امنیت پایش دسترسی هشدار کپی استخراج هوش مصنوعی رویداد مشکوک"><span class="im" style="--g:linear-gradient(135deg,#ef4444,#7f1d1d);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M80 8 121 22v20c0 17-17 29-41 38C56 71 39 59 39 42V22Z" fill="#dbeafe" stroke="#fff" stroke-width="3"/><path d="M80 18 108 28v14c0 12-12 22-28 29-16-7-28-17-28-29V28Z" fill="#2563eb"/><rect x="69" y="36" width="22" height="20" rx="4" fill="#fef3c7"/><path d="M73 36v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="45" r="3" fill="#1d4ed8"/></svg></span><b>مرکز امنیت و پایش دسترسی‌ها</b><small>هشدارها و رویدادهای مشکوک</small></a>
+    <a class="m" href="#demo-module" data-admin-only="true" data-k="مدیریت نشست کاربران آنلاین تاریخچه ورود خروج از راه دور قطع نشست"><span class="im" style="--g:linear-gradient(135deg,#0ea5e9,#1e40af);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="29" y="14" width="102" height="56" rx="8" fill="#fff"/><rect x="29" y="14" width="102" height="13" rx="7" fill="#a5b4fc"/><circle cx="43" cy="20" r="2.5" fill="#4f46e5"/><circle cx="51" cy="20" r="2.5" fill="#4f46e5"/><circle cx="59" cy="20" r="2.5" fill="#4f46e5"/><circle cx="60" cy="43" r="10" fill="#bfdbfe"/><path d="M43 62c0-10 7-16 17-16s17 6 17 16" fill="#3b82f6"/><circle cx="104" cy="43" r="9" fill="#d1fae5"/><path d="m100 43 3 3 6-7" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>مدیریت نشست کاربران</b><small>مشاهده کاربران آنلاین و خروج از راه دور</small></a>
+    <a class="m" href="#demo-module" data-k="گزارش عملکرد توسعه نرم افزار ساعت فعالیت کامیت GitHub Supabase ایده پردازی"><span class="im" style="--g:linear-gradient(135deg,#0f766e,#164e63);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="26" y="10" width="108" height="64" rx="8" fill="#fff"/><rect x="26" y="10" width="108" height="14" rx="7" fill="#0f766e"/><path d="M41 37h34v25H41Z" fill="#ccfbf1"/><path d="M47 55V46h6v9m5 0V41h6v14m5 0V49h6v6" fill="#0d9488"/><rect x="87" y="36" width="34" height="6" rx="3" fill="#a5b4fc"/><rect x="87" y="48" width="28" height="6" rx="3" fill="#cbd5e1"/><rect x="87" y="60" width="22" height="6" rx="3" fill="#cbd5e1"/><path d="m117 28 5 5-5 5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>گزارش فعالیت توسعه نرم‌افزار</b><small>ساعت، تغییرات، ایده‌ها و آخرین فعالیت‌ها</small></a>
+  </div>
+</details>
+<section class="mg grp" id="gAIPrivate" data-admin-only="true">
+  <h2>🧠 ابزار اختصاصی مدیر</h2>
+  <div class="tiles">
+    <a class="m" href="#demo-module" data-admin-only="true" data-k="هوش مصنوعی تحلیل هوشمند HSE حوادث ریسک بازرسی اقدامات اصلاحی مرکز تحلیل چندمرحله‌ای">
+      <span class="im" style="--g:linear-gradient(135deg,#0f766e,#164e63);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 64 64" aria-hidden="true" style="width:36px;height:36px"><path d="M20 22a12 12 0 0 1 24 0v20a12 12 0 0 1-24 0V22Z" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M14 29h6m24 0h6M14 39h6m24 0h6M26 29h12M26 39h12M32 10V5m-9 52h18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      <b>مرکز هوشمند تحلیل HSE</b><small>تحلیل مرحله‌ای و گزارش مدیریتی</small>
+    </a>
+  </div>
 </section>
-<section id="page-inspections" class="hidden"><div class="panel"><div class="panelhead"><h2>بازرسی‌ها و عدم انطباق</h2><button class="btn primary" onclick="openForm('inspection')">+ ثبت بازرسی</button></div><div class="toolbar"><input id="insSearch" placeholder="جستجو در بازرسی‌ها…" oninput="renderInspections()"></div><div class="tablewrap"><table><thead><tr><th>عنوان</th><th>واحد</th><th>بازرس</th><th>تاریخ</th><th>شدت</th><th>عملیات</th></tr></thead><tbody id="insRows"></tbody></table></div></div></section>
-<section id="page-actions" class="hidden"><div class="panel"><div class="panelhead"><h2>اقدامات اصلاحی و پیگیری</h2><button class="btn primary" onclick="openForm('action')">+ اقدام جدید</button></div><div class="tablewrap"><table><thead><tr><th>شرح اقدام</th><th>مسئول</th><th>مهلت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="actRows"></tbody></table></div></div></section>
-<section id="page-risks" class="hidden"><div class="panel"><div class="panelhead"><h2>ارزیابی ریسک</h2><span class="pill red">۶ ریسک با اولویت بالا</span></div><div class="tablewrap"><table><thead><tr><th>فعالیت</th><th>خطر</th><th>احتمال</th><th>شدت</th><th>سطح ریسک</th></tr></thead><tbody><tr><td>جابجایی مواد</td><td>برخورد لیفتراک</td><td>۳</td><td>۴</td><td><span class="pill red">زیاد</span></td></tr><tr><td>تعمیرات</td><td>برق‌گرفتگی</td><td>۲</td><td>۵</td><td><span class="pill red">زیاد</span></td></tr><tr><td>کار در ارتفاع</td><td>سقوط از ارتفاع</td><td>۳</td><td>۵</td><td><span class="pill red">زیاد</span></td></tr><tr><td>انبار مواد</td><td>نشت مواد شیمیایی</td><td>۲</td><td>۴</td><td><span class="pill amber">متوسط</span></td></tr></tbody></table></div></div></section>
-<section id="page-training" class="hidden"><div class="panel"><div class="panelhead"><h2>آموزش و صلاحیت</h2><span class="pill green">۱۸۶ نفر-ساعت</span></div><div class="tablewrap"><table><thead><tr><th>عنوان دوره</th><th>گروه هدف</th><th>نفرات</th><th>ساعت</th></tr></thead><tbody><tr><td>آشنایی با مخاطرات محیط کار</td><td>کارکنان تولید</td><td>42</td><td>2</td></tr><tr><td>کار ایمن با مواد شیمیایی</td><td>آزمایشگاه</td><td>18</td><td>4</td></tr><tr><td>اطفای حریق مقدماتی</td><td>عمومی</td><td>35</td><td>3</td></tr></tbody></table></div></div></section>
-<section id="page-incidents" class="hidden"><div class="panel"><div class="panelhead"><h2>ثبت و تحلیل حوادث</h2><span class="pill green">بدون حادثه منجر به فوت در داده نمونه</span></div><div class="tablewrap"><table><thead><tr><th>نوع رویداد</th><th>واحد</th><th>پیامد</th><th>اقدام کنترلی</th></tr></thead><tbody><tr><td>شبه‌حادثه</td><td>انبار</td><td>بدون آسیب</td><td>اصلاح مسیر تردد</td></tr><tr><td>کمک‌های اولیه</td><td>تولید</td><td>آسیب سطحی</td><td>بازآموزی ایمنی ابزار</td></tr></tbody></table></div></div></section>
-<section id="page-employees" class="hidden"><div class="panel"><div class="panelhead"><h2>اطلاعات کارکنان</h2><span class="pill">اطلاعات کاملاً ساختگی</span></div><div class="tablewrap"><table><thead><tr><th>کد پرسنلی</th><th>نام نمونه</th><th>واحد</th><th>وضعیت آموزش</th></tr></thead><tbody><tr><td>DEMO-101</td><td>کارمند نمونه ۱</td><td>تولید</td><td>تکمیل</td></tr><tr><td>DEMO-102</td><td>کارمند نمونه ۲</td><td>انبار</td><td>نیازمند آموزش</td></tr><tr><td>DEMO-103</td><td>کارمند نمونه ۳</td><td>آزمایشگاه</td><td>تکمیل</td></tr></tbody></table></div></div></section>
-<section id="page-modules" class="hidden"><div class="panel"><div class="panelhead"><h2>ماژول‌های سامانه</h2></div><div class="modulegrid" id="allModules"></div></div></section>
-</main></div><div class="foot">HSE360 Demo · داده‌های نمایشی · هرگونه شباهت به داده‌های واقعی تصادفی است.</div></div>
-<div id="toast" class="toast"></div>
-<dialog id="entryDialog" style="border:0;border-radius:15px;padding:20px;width:min(520px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form method="dialog" id="entryForm"><h3 id="formTitle" style="margin-top:0">ثبت اطلاعات</h3><div class="formrow"><label class="full">شرح / عنوان<input name="title" required></label><label>واحد<input name="unit" value="تولید"></label><label>مسئول / بازرس<input name="owner" value="کارشناس نمونه"></label><label>تاریخ<input name="date" type="text" value="1405/09/22"></label><label id="severityLabel">شدت<select name="severity"><option>کم</option><option>متوسط</option><option>زیاد</option></select></label></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" value="cancel">انصراف</button><button class="btn primary" id="saveEntry" value="default">ذخیره</button></div></form></dialog>
+<div id="nores">موردی با این جستجو پیدا نشد.</div>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="bar">
+    <div class="ttl">
+      <h2>نمای کلی</h2>
+      <div class="dt" id="today"></div>
+    </div>
+    <div id="viewAsBtn" role="group" aria-label="نوع نمایش" style="display:none">
+      <button type="button" data-v="mgr">حساب مدیر</button>
+      <button type="button" data-v="exp">حساب کارشناس</button>
+    </div>
+  </div>
+
+  <section class="hero" id="hero" hidden></section>
+  <div class="qbar" id="qbar" hidden></div>
+
+  <section class="panel" id="board">
+    <div class="ph">
+      <h2>نیازمند اقدام</h2>
+      <span class="dl" id="deskLine">موارد معوق و نیازمند اقدام در یک نگاه</span>
+      <a class="desk" href="desk.html"><b>میز کار</b><i aria-hidden="true">‹</i></a>
+    </div>
+    <div class="wg" id="wg" aria-label="نیازمند اقدام"><div class="wi"><i>⏳</i><div><b>در حال بررسی...</b><span>موارد نیازمند اقدام</span></div></div>
+  </section>
+
+  <dialog id="aiPriorityDlg" style="width:min(1000px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--bd);border-radius:16px;background:var(--bg,var(--card));color:var(--tx);padding:16px;direction:rtl">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><b style="font-size:18px">۵ اقدام با بالاترین اولویت HSE</b><button id="aiPriorityClose" type="button" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:5px 12px;font:inherit;cursor:pointer">بستن ✕</button></div>
+    <div id="aiPriorityStatus" class="mu" style="padding:12px;border:1px solid var(--bd);border-radius:10px">آماده تحلیل</div>
+    <div id="aiPriorityResult" style="margin-top:12px"></div>
+    <div class="mu" style="margin-top:12px">این خروجی ابزار تصمیم‌یار است؛ پیش از ابلاغ یا توقف عملیات، شواهد و شرایط فعلی باید توسط مسئول مربوطه و HSE در محل تأیید شود.</div>
+  </dialog>
+
+  <div class="tools">
+    <div class="quick" aria-label="ثبت سریع">
+  <a href="cards.html#new">＋ کارت خطر یا شبه‌حادثه</a>
+  <a href="risks.html#new">＋ ثبت ریسک</a>
+  <a href="clinic.html">＋ مراجعه بهداری</a>
+  <a href="ekhtar.html#new">＋ اخطار / تشویق</a>
+</div>
+    <button id="myBtn" type="button" style="display:none"></button>
+  </div>
+  <!-- افراد پرریسک: کشویی و فقط برای مدیر (اطلاعات پزشکی دارد؛ با دیده‌شدن بخش مدیر نمایش داده می‌شود) -->
+<details id="hr" style="display:none">
+  <summary>افراد پرریسک: اولویت آموزش و پیگیری <small id="mHr">باز کنید</small></summary>
+  <div id="hrBody" class="mu" style="margin-top:10px">در حال محاسبه...</div>
+</details>
+
+  <dialog id="myDlg" style="width:min(980px,96vw);max-height:92vh;border:1px solid var(--bd);border-radius:16px;background:var(--bg,var(--card));color:var(--tx);padding:12px;direction:rtl">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="myTtl">کارهای من</b><button type="button" id="myX" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:4px 12px;font:inherit;cursor:pointer">بستن ✕</button></div>
+  <div id="myTodo"></div>
+  <iframe id="myFr" title="تقویم" style="width:100%;height:700px;border:1px solid var(--bd);border-radius:14px;background:var(--card)"></iframe>
+</dialog>
+<style>@keyframes myPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}#myBtn.bad{border-color:var(--bad,#dc2626);animation:myPulse 1.6s infinite}#myBtn.wa{border-color:var(--wa,#d97706)}#myBtn .n{display:inline-block;min-width:24px;padding:0 8px;border-radius:99px;background:var(--bad,#dc2626);color:#fff;margin-inline-start:6px}#myBtn.wa .n{background:var(--wa,#d97706)}#myBtn.ok .n{background:var(--ok,#059669)}</style>
+
+  <footer>نرم‌افزار جامع HSE &copy; 2026 - گسترش فناوری خوارزمی | طراح نرم‌افزار: <b>محمد الله رضایی</b></footer>
+</main>
+
+</div>
+
+
+
+
+
+
+
+<div id="demoModal" role="dialog" aria-modal="true"><div id="demoPanel">
+ <div class="dmHead"><div><h2 id="dmTitle">ماژول</h2><div class="mu" id="dmSub"></div></div><div class="dmActions"><button class="dmBtn alt" id="dmReset">بازنشانی دمو</button><button class="dmBtn alt" id="dmClose">بستن ✕</button></div></div>
+ <div class="dmGrid" id="dmStats"></div>
+ <div class="dmGuide" id="dmGuide"></div>
+ <form id="dmForm" class="dmForm"></form>
+ <div class="dmActions"><button class="dmBtn" id="dmSave" type="button">ثبت اطلاعات نمونه</button><button class="dmBtn alt" id="dmExport" type="button">خروجی CSV</button></div>
+ <div class="dmTableWrap"><table class="dmTable"><thead id="dmHead"></thead><tbody id="dmBody"></tbody></table></div>
+</div></div>
 <script>
-const seed={inspections:[{id:1,title:"بررسی وضعیت حفاظ دستگاه",unit:"تولید",owner:"بازرس نمونه",date:"1405/09/20",severity:"زیاد"},{id:2,title:"بازدید انبار مواد اولیه",unit:"انبار",owner:"بازرس نمونه",date:"1405/09/19",severity:"متوسط"},{id:3,title:"کنترل تجهیزات حفاظت فردی",unit:"بسته‌بندی",owner:"بازرس نمونه",date:"1405/09/18",severity:"کم"},{id:4,title:"بازرسی مسیرهای خروج اضطراری",unit:"اداری",owner:"بازرس نمونه",date:"1405/09/17",severity:"متوسط"}],actions:[{id:1,title:"نصب حفاظ تکمیلی دستگاه",owner:"سرپرست تولید",date:"1405/09/28",status:"در حال انجام"},{id:2,title:"اصلاح چیدمان مواد در انبار",owner:"مسئول انبار",date:"1405/09/25",status:"باز"},{id:3,title:"تکمیل علائم هشداردهنده",owner:"واحد فنی",date:"1405/09/22",status:"انجام‌شده"}]};
-let db=load();let currentType="inspection";
-function load(){try{const x=JSON.parse(localStorage.getItem("hse360-demo-v1"));return x&&x.inspections&&x.actions?x:structuredClone(seed)}catch(e){return structuredClone(seed)}}
-function save(){localStorage.setItem("hse360-demo-v1",JSON.stringify(db));updateStats()}
-function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
-function showPage(p){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById("page-"+p).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="inspections")renderInspections();if(p==="actions")renderActions();window.scrollTo(0,0)}
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-const modules=[["☑","بازرسی و عدم‌انطباق","inspections"],["◎","اقدامات اصلاحی","actions"],["⚠","ارزیابی ریسک","risks"],["▤","آموزش","training"],["✚","حوادث","incidents"],["♙","کارکنان","employees"],["♧","پایش آلاینده‌ها","risks"],["▣","مدیریت پیمانکاران","modules"],["⌂","تجهیزات و ماشین‌آلات","modules"],["◷","کمیته حفاظت فنی","modules"],["▤","مدارک و مستندات","modules"],["▧","اهداف و شاخص‌ها","modules"]];
-function moduleHtml(m){return '<button class="module" onclick="showPage(\''+m[2]+'\')"><div class="ico">'+m[0]+'</div><b>'+m[1]+'</b><small>ورود به بخش</small></button>'}
-document.getElementById("quickModules").innerHTML=modules.slice(0,6).map(moduleHtml).join("");document.getElementById("allModules").innerHTML=modules.map(moduleHtml).join("");
-function updateStats(){document.getElementById("sIns").textContent=db.inspections.length;document.getElementById("sAct").textContent=db.actions.filter(a=>a.status!=="انجام‌شده").length;document.getElementById("sRisk").textContent="6";document.getElementById("homeIns").innerHTML=db.inspections.slice(-4).reverse().map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.unit)+'</td><td>'+esc(x.date)+'</td><td><span class="pill '+(x.severity==="زیاد"?"red":x.severity==="متوسط"?"amber":"green")+'">'+esc(x.severity)+'</span></td></tr>').join("")}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderInspections(){const q=(document.getElementById("insSearch")?.value||"").toLowerCase();document.getElementById("insRows").innerHTML=db.inspections.filter(x=>(x.title+x.unit+x.owner).toLowerCase().includes(q)).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.unit)+'</td><td>'+esc(x.owner)+'</td><td>'+esc(x.date)+'</td><td><span class="pill '+(x.severity==="زیاد"?"red":x.severity==="متوسط"?"amber":"green")+'">'+esc(x.severity)+'</span></td><td><button class="btn danger" onclick="removeItem(\'inspection\','+x.id+')">حذف</button></td></tr>').join("")}
-function renderActions(){document.getElementById("actRows").innerHTML=db.actions.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.owner)+'</td><td>'+esc(x.date)+'</td><td><select onchange="setStatus('+x.id+',this.value)"><option '+(x.status==="باز"?"selected":"")+'>باز</option><option '+(x.status==="در حال انجام"?"selected":"")+'>در حال انجام</option><option '+(x.status==="انجام‌شده"?"selected":"")+'>انجام‌شده</option></select></td><td><button class="btn danger" onclick="removeItem(\'action\','+x.id+')">حذف</button></td></tr>').join("")}
-function openForm(t){currentType=t;document.getElementById("formTitle").textContent=t==="inspection"?"ثبت بازرسی جدید":"ثبت اقدام اصلاحی";document.getElementById("severityLabel").classList.toggle("hidden",t!=="inspection");document.getElementById("entryForm").reset();document.getElementById("entryDialog").showModal()}
-document.getElementById("saveEntry").addEventListener("click",e=>{const f=document.getElementById("entryForm");if(!f.reportValidity())return;e.preventDefault();const d=new FormData(f);const id=Date.now();if(currentType==="inspection")db.inspections.push({id,title:d.get("title"),unit:d.get("unit"),owner:d.get("owner"),date:d.get("date"),severity:d.get("severity")});else db.actions.push({id,title:d.get("title"),owner:d.get("owner"),date:d.get("date"),status:"باز"});save();document.getElementById("entryDialog").close();renderInspections();renderActions();toast("اطلاعات در همین مرورگر ذخیره شد")});
-function removeItem(t,id){if(!confirm("این رکورد آزمایشی حذف شود؟"))return;if(t==="inspection")db.inspections=db.inspections.filter(x=>x.id!==id);else db.actions=db.actions.filter(x=>x.id!==id);save();renderInspections();renderActions();toast("رکورد حذف شد")}
-function setStatus(id,v){const a=db.actions.find(x=>x.id===id);if(a){a.status=v;save();toast("وضعیت اقدام ذخیره شد")}}
-function resetDemo(){if(!confirm("همه تغییرات این نسخه آزمایشی پاک و داده‌های اولیه بازیابی شود؟"))return;db=structuredClone(seed);save();renderInspections();renderActions();updateStats();toast("دمو به حالت اولیه برگشت")}
-function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hse360-demo-data.json";a.click();URL.revokeObjectURL(a.href)}
-updateStats();save();
-</script></body></html>
+(()=>{
+const $=id=>document.getElementById(id), modal=$('demoModal');
+const fields={
+ 'بازرسی و عدم‌انطباق':['عنوان مورد','واحد','شدت ریسک','مسئول پیگیری','مهلت','وضعیت'],
+ 'مرکز اقدام':['شرح اقدام','اولویت','مسئول','مهلت','وضعیت'],
+ 'آلاینده‌سنجی':['عامل زیان‌آور','واحد','نتیجه اندازه‌گیری','واحد سنجش','تاریخ پایش','وضعیت'],
+ 'آموزش':['عنوان دوره','مدرس','تعداد نفرات','مدت (ساعت)','تاریخ','وضعیت'],
+ 'حوادث':['نوع حادثه','واحد','شرح مختصر','آسیب','تاریخ','وضعیت بررسی'],
+ 'کارکنان':['نام و نام خانوادگی','کد پرسنلی','واحد','سمت','وضعیت'],
+ 'ارزیابی ریسک':['فعالیت','خطر','پیامد','احتمال','شدت','سطح ریسک'],
+};
+const guides={
+ 'بازرسی و عدم‌انطباق':['واحد و محدوده بازرسی را انتخاب کنید.','عنوان عدم‌انطباق و شدت آن را ثبت کنید.','مسئول و مهلت اصلاح را تعیین کنید.','پس از اقدام، وضعیت را به «بسته‌شده» تغییر دهید.'],
+ 'مرکز اقدام':['اقدام اصلاحی را از یافته بازرسی تعریف کنید.','اولویت، مسئول و موعد را مشخص کنید.','پیشرفت را پیگیری و پس از تأیید ببندید.'],
+ 'آلاینده‌سنجی':['عامل زیان‌آور و محل نمونه‌برداری را مشخص کنید.','نتیجه و واحد اندازه‌گیری را وارد کنید.','نتیجه را با حدود مجاز مقایسه و اقدام لازم را تعیین کنید.'],
+ 'آموزش':['عنوان و مدرس دوره را ثبت کنید.','تعداد شرکت‌کنندگان و مدت را وارد کنید.','سوابق حضور و اثربخشی را پیگیری کنید.'],
+ 'حوادث':['نوع و محل حادثه را ثبت کنید.','شرح اولیه و پیامد را وارد کنید.','بررسی علت و اقدامات پیشگیرانه را تکمیل کنید.'],
+ 'کارکنان':['اطلاعات پایه فرد و واحد سازمانی را ثبت کنید.','وضعیت اشتغال را به‌روز نگه دارید.','سوابق مرتبط را از ماژول‌های دیگر پیگیری کنید.']
+};
+let current='', rows=[];
+function sample(name){return [
+ {id:1,values:[name.includes('بازرسی')?'استقرار نامناسب کپسول آتش‌نشانی':'کنترل وضعیت ایمنی سالن تولید','تولید','متوسط','سرپرست واحد','1405/10/25','در حال پیگیری']},
+ {id:2,values:['بازبینی حفاظ دستگاه','تعمیرات','بالا','مسئول تعمیرات','1405/10/28','باز']},
+ {id:3,values:['آموزش استفاده از تجهیزات حفاظت فردی','انبار','کم','کارشناس HSE','1405/11/02','بسته‌شده']}
+]}
+function key(n){return 'hse360_demo_'+n}
+function load(n){try{let x=JSON.parse(localStorage.getItem(key(n)));return Array.isArray(x)?x:sample(n)}catch(e){return sample(n)}}
+function save(){localStorage.setItem(key(current),JSON.stringify(rows))}
+function open(a){current=a.querySelector('b')?.textContent?.trim()||'ماژول';const sub=a.querySelector('small')?.textContent?.trim()||'مدیریت اطلاعات نمونه';$('dmTitle').textContent=current;$('dmSub').textContent=sub;rows=load(current);render();modal.classList.add('open')}
+function render(){
+ const cols=fields[Object.keys(fields).find(k=>current.includes(k))]||['عنوان/شرح','واحد','مسئول','تاریخ','وضعیت'];
+ $('dmStats').innerHTML=[['رکورد نمونه',rows.length],['باز',rows.filter(r=>!String(r.values.at(-1)).includes('بسته')).length],['محیط اجرا','محلی']].map(x=>'<div class="dmStat"><b>'+x[1]+'</b><div class="mu">'+x[0]+'</div></div>').join('');
+ const g=guides[Object.keys(guides).find(k=>current.includes(k))]||['اطلاعات نمونه را در فرم وارد کنید.','ثبت را بزنید تا رکورد در جدول نمایش داده شود.','برای حذف یا تغییر، از عملیات کنار هر ردیف استفاده کنید.'];
+ $('dmGuide').innerHTML='<b>راهنمای قدم‌به‌قدم</b><ol>'+g.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ $('dmForm').innerHTML=cols.map((c,i)=>'<label>'+c+'<input id="dmF'+i+'" placeholder="'+c+'" '+(i===0?'required':'')+'></label>').join('');
+ $('dmHead').innerHTML='<tr><th>شناسه</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'<th>عملیات</th></tr>';
+ $('dmBody').innerHTML=rows.map(r=>'<tr><td>'+r.id+'</td>'+cols.map((c,i)=>'<td>'+(r.values[i]||'—')+'</td>').join('')+'<td><button class="dmBtn alt" data-del="'+r.id+'">حذف</button></td></tr>').join('')||'<tr><td colspan="'+(cols.length+2)+'" class="dmEmpty">هنوز رکوردی ثبت نشده است.</td></tr>';
+}
+document.querySelectorAll('a.m').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(a)}));
+$('dmSave').onclick=()=>{const cols=$('dmForm').querySelectorAll('input');if(!cols[0].value.trim()){cols[0].focus();return}rows.unshift({id:Date.now(),values:[...cols].map(x=>x.value.trim())});save();render()};
+$('dmBody').onclick=e=>{const id=e.target.dataset.del;if(id){rows=rows.filter(r=>String(r.id)!==id);save();render()}};
+$('dmClose').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+$('dmReset').onclick=()=>{if(confirm('اطلاعات آزمایشی این ماژول به حالت اولیه برگردد؟')){localStorage.removeItem(key(current));rows=load(current);render()}};
+$('dmExport').onclick=()=>{const csv=['شناسه,اطلاعات',...rows.map(r=>r.id+',"'+r.values.join(' | ').replace(/"/g,'""')+'"')].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='hse-demo.csv';a.click();URL.revokeObjectURL(a.href)};
+const q=$('q');if(q)q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();document.querySelectorAll('a.m').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(s)?'':'none')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+})();
+</script></body>
+</html>
