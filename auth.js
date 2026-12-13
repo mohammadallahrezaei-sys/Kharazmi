@@ -137,15 +137,15 @@
   /* استایل واکنش‌گرا و یکپارچه در تمام ماژول‌ها */
   (function(){function add(){if(document.getElementById('hse-responsive-css'))return;var l=document.createElement('link');l.id='hse-responsive-css';l.rel='stylesheet';l.href='responsive.css?v=1';(document.head||document.documentElement).appendChild(l);}if(document.head)add();else document.addEventListener('DOMContentLoaded',add,{once:true});})();
 
-  const SB = 'https://priopguwfjawybffarhd.supabase.co', KEY = 'sb_publishable_fKFQePO9qiFhj4qU3Vq4lQ_OAFi7rfu', STORE = 'hse_auth';
+  const SB = '', KEY = '', STORE = 'hse_auth';
   /* Preview host: only the manager account may sign in; all data APIs are read-only. */
   const PREVIEW = location.hostname === 'raw.githack.com';
   /* ===== نقش‌ها (ایمیل‌ها را اینجا تنظیم کنید) ===== */
-  const MANAGERS = ['m.rezaei@gmail.com'];
-  const EXPERTS = { 'm.mohammadi@gmail.com': 'محمدی' };
+  const MANAGERS = ['manager@sepehrayin.local'];
+  const EXPERTS = { 'hse.expert@sepehrayin.local': 'مهسا امینی' };
   /* «کاربر»: استفاده از همهٔ ماژول‌های عمومی (مثل کارشناس) ولی با محافظ ضد کپی/استخراج کد. ایمیل‌ها را اینجا اضافه کنید، مثلاً: {'a@gmail.com':'نام'}.
      (حساب باید در Supabase هم ساخته شده باشد.) */
-  const USERS = { 'haftlangi@kharazmi.net': 'محسن هفت‌لنگی' }; /* ایمیل → نام نمایشی */
+  const USERS = { 'demo.user@sepehrayin.local': 'آرمان فرهمند' }; /* ایمیل → نام نمایشی */
   /* سوییچ بین حساب مدیر و کارشناس (ورود واقعی با هر حساب؛ دسترسی‌ها دقیقاً همان دسترسی همان حساب است).
      false (امن، پیش‌فرض): رفتن به کارشناس یک‌کلیکی است، ولی بازگشت به مدیر رمز مدیر را می‌خواهد؛ چون اگر نشست مدیر در همین مرورگر بماند،
      هر کس پشت این مرورگر بنشیند با یک کلیک مدیر می‌شود و قفل معاینات طب کار بی‌اثر می‌شود.
@@ -288,7 +288,7 @@
   }
   const inp = 'width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f1f5f9;font:inherit;direction:ltr';
   function loginUI(msg) {
-    const d = overlay(`<h2 style="margin:0 0 6px;font-size:18px">ورود به نرم‌افزار HSE</h2><div style="font-size:12px;color:#94a3b8">گسترش فناوری خوارزمی</div>
+    const d = overlay(`<h2 style="margin:0 0 6px;font-size:18px">ورود به نرم‌افزار HSE</h2><div style="font-size:12px;color:#94a3b8">گروه صنعتی سپهرآیین</div>
       <input id="ha-e" type="email" placeholder="ایمیل" style="${inp}"><input id="ha-p" type="password" placeholder="رمز عبور" style="${inp}">
       <button id="ha-b" style="width:100%;margin-top:12px;padding:10px;border-radius:10px;border:0;background:#0f766e;color:#fff;font:inherit;cursor:pointer">ورود</button>
       <div id="ha-m" style="color:#f87171;font-size:13px;margin-top:6px">${esc(msg || '')}</div>`);
@@ -525,7 +525,7 @@
     if (document.getElementById('hse-credit')) return;
     const c = document.createElement('div'); c.id = 'hse-credit';
     c.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:99998;font:12px Vazirmatn,Tahoma,sans-serif;direction:rtl;background:rgba(15,23,42,.88);color:#cbd5e1;border:1px solid rgba(45,212,191,.45);border-radius:999px;padding:5px 12px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';
-    c.innerHTML = 'طراح و سازنده نرم‌افزار: <b style="color:#2dd4bf">محمد الله رضایی</b>';
+    c.innerHTML = 'طراح و سازنده نرم‌افزار: <b style="color:#2dd4bf">واحد فناوری اطلاعات</b>';
     const st = document.createElement('style'); st.textContent = '@media(max-width:700px){#hse-credit{bottom:72px!important;font-size:11px!important}}'; document.head.appendChild(st);
     document.body.appendChild(c);
   }
