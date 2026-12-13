@@ -157,7 +157,7 @@
       [/گروه\s*صنعتی\s*سپهر\s*آیین|گروه\s*صنعتی\s*سپهرآیین|سپهر\s*آیین|سپهرآیین|سپهر|SepehrAyin/gi,'شرکت آرمان‌گستر ایمن'],
       [/شرکت\s*گسترش\s*فناوری\s*خوارزمی|گسترش\s*فناوری\s*خوارزمی|خوارزمی|Kharazmi/gi,'شرکت آرمان‌گستر ایمن'],
       [/گرم\s*دره|گرم‌دره|گَرمدره|Garmdareh/gi,'شهرک صنعتی نمونه'],
-      [/کاتالیست|جاذب|هیدروتریتینگ|اکسیداسیون/gi,'فرایند تولید'],
+      [/کاتالیست|جاذب|هیدروتریتینگ|اکسیداسیون|Hydro[- ]?Treating|Active\s*Clay|\bODS\b|\bDRI\b|متانول|آمونیاک|اوره/gi,'فرایند تولید'],
       [/واحد\s*فناوری\s*اطلاعات|فناوری اطلاعات/g,'واحد سامانه‌ها و پشتیبانی'],
       [/سالن آموزش شرکت آرمان‌گستر ایمن/g,'سالن آموزش شماره ۱']
     ];
@@ -188,6 +188,9 @@
       function render(){document.getElementById('dg-step').textContent='مرحله '+(step+1)+' از '+common.length;document.getElementById('dg-title').textContent=common[step][0];document.getElementById('dg-body').textContent=common[step][1];document.getElementById('dg-prev').disabled=step===0;document.getElementById('dg-next').textContent=step===common.length-1?'پایان راهنما':'مرحله بعد';}
       function openGuide(n){step=n;render();modal.classList.add('on');}
       document.getElementById('dg-close').onclick=()=>modal.classList.remove('on');document.getElementById('dg-prev').onclick=()=>{step=Math.max(0,step-1);render();};document.getElementById('dg-next').onclick=()=>{if(step===common.length-1)modal.classList.remove('on');else{step++;render();}};modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on');});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on');});
+      /* نمایش خودکار راهنما در اولین ورود؛ دکمه آن همیشه در دسترس می‌ماند. */
+      try{if(!sessionStorage.getItem('armangostar_demo_guide_seen')){sessionStorage.setItem('armangostar_demo_guide_seen','1');setTimeout(()=>{if(document.body.contains(launch))openGuide(0);},350);}}catch(_){setTimeout(()=>openGuide(0),350);}
       const observer=new MutationObserver(()=>{if(!document.body)return; scrubDom(document.body);});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
     };
     const startDemoGuide=()=>{if(document.body)addDemoGuide();else document.addEventListener('DOMContentLoaded',()=>{if(document.body)addDemoGuide();},{once:true});};
