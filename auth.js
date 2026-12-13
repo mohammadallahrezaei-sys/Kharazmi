@@ -97,7 +97,16 @@
       med_items:[{id:1,name:'گاز استریل',unit:'بسته',stock:24,min_stock:10},{id:2,name:'سرم شست‌وشو',unit:'عدد',stock:12,min_stock:5},{id:3,name:'چسب پانسمان',unit:'عدد',stock:35,min_stock:10}],
       med_stock:[{id:1,item_id:1,quantity:24,location:'قفسه کمک‌های اولیه'},{id:2,item_id:2,quantity:12,location:'قفسه کمک‌های اولیه'},{id:3,item_id:3,quantity:35,location:'قفسه کمک‌های اولیه'}],
       med_moves:[{id:1,item_id:1,move_type:'ورود',quantity:30,move_date:'1405/09/01',description:'شارژ دوره‌ای انبار'},{id:2,item_id:1,move_type:'مصرف',quantity:6,move_date:'1405/10/04',description:'مصرف در کمک‌های اولیه'}],
-      hse_occ_disease_periods:[{id:1,year:1405,period:'شش‌ماهه اول',unit:'تولید',cases:1,notes:'یک مورد نیازمند پیگیری طب کار'},{id:2,year:1405,period:'شش‌ماهه اول',unit:'تعمیرات',cases:1,notes:'ارزیابی ارگونومی تکمیل شود'}]
+      hse_occ_disease_periods:[{id:1,year:1405,period:'شش‌ماهه اول',unit:'تولید',cases:1,notes:'یک مورد نیازمند پیگیری طب کار'},{id:2,year:1405,period:'شش‌ماهه اول',unit:'تعمیرات',cases:1,notes:'ارزیابی ارگونومی تکمیل شود'}],
+      culture_surveys:[{id:1,title:'سنجش فرهنگ ایمنی نیم‌سال دوم',start_date:'1405/09/01',end_date:'1405/10/30',status:'فعال',participants:18},{id:2,title:'ارزیابی ادراک سرپرستان',start_date:'1405/07/01',end_date:'1405/07/30',status:'بسته‌شده',participants:12}],
+      culture_responses:[{id:1,survey_id:1,unit:'تولید',dimension:'تعهد مدیریت',score:4.1},{id:2,survey_id:1,unit:'انبار',dimension:'مشارکت کارکنان',score:3.7},{id:3,survey_id:1,unit:'تعمیرات',dimension:'یادگیری سازمانی',score:3.9}],
+      reward_evaluations:[{id:1,employee_id:13,employee_name:'نوید اکبری',unit:'تولید',score:92,rank:'نفر برتر ماه',period:'آذر ۱۴۰۵',reason:'گزارش به‌موقع خطر و مشارکت در اصلاح'},{id:2,employee_id:9,employee_name:'بهنام ساعی',unit:'حمل‌ونقل',score:87,rank:'شایسته تقدیر',period:'آذر ۱۴۰۵',reason:'رعایت مستمر الزامات تردد ایمن'}],
+      expert_evaluations:[{id:1,employee_id:12,employee_name:'مهسا جهانگیری',period:'پاییز ۱۴۰۵',score:88,manager_score:90,notes:'پیگیری مناسب اقدامات اصلاحی'},{id:2,employee_id:11,employee_name:'کیان بهرامی',period:'پاییز ۱۴۰۵',score:84,manager_score:86,notes:'همکاری مؤثر در بازرسی تجهیزات'}],
+      hse_user_sessions:[{id:1,user_name:'آرمان فرهمند',role:'manager',last_seen:'1405/10/15 09:42',status:'فعال'},{id:2,user_name:'مهسا جهانگیری',role:'expert',last_seen:'1405/10/15 09:35',status:'فعال'}],
+      security_events:[{id:1,event_date:'1405/10/14 11:20',user_name:'مهسا جهانگیری',event:'ورود موفق',severity:'اطلاع‌رسانی'},{id:2,event_date:'1405/10/13 15:10',user_name:'آرمان فرهمند',event:'خروج از سامانه',severity:'اطلاع‌رسانی'}],
+      quiz_attempts:[{id:1,quiz_id:1,employee_id:1,score:90,passed:true,attempt_date:'1405/10/12'},{id:2,quiz_id:1,employee_id:2,score:80,passed:true,attempt_date:'1405/10/12'},{id:3,quiz_id:2,employee_id:9,score:65,passed:false,attempt_date:'1405/10/20'}],
+      ai_reports:[{id:1,title:'تحلیل روند یافته‌های بازرسی',created_at:'1405/10/14',summary:'بیشترین موارد مربوط به نظم و نگهداری و حفاظت ماشین‌آلات است.',status:'نمونه نمایشی'}],
+      action_items:[{id:1,title:'اصلاح مسیر تردد انبار',unit:'انبار',responsible:'هستی راد',due_date:'1405/10/25',status:'باز'},{id:2,title:'تکمیل حفاظ دستگاه برش',unit:'تعمیرات',responsible:'کیان بهرامی',due_date:'1405/10/28',status:'در حال انجام'}]
     };
     let db;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
     if(!db||typeof db!=='object'){db=seed;try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}}
