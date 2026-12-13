@@ -4,7 +4,7 @@
 (function () {
   /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
   if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname === 'raw.githack.com')) {
-    const DBKEY='sepehr_hse_demo_db_v3';
+    const DBKEY='armangostar_hse_demo_db_v4';
     const seed={
       employees:[
         ['E-1001','آرمان','فرهمند','تولید','اپراتور خط','active'],['E-1002','نگار','دادخواه','آزمایشگاه','کارشناس آزمایشگاه','active'],
@@ -137,10 +137,50 @@
       return json({message:'روش درخواست در دمو پشتیبانی نمی‌شود.'},200);
     };
     const nativeFetch=window.fetch.bind(window);window.fetch=mockFetch;
-    const ready=Promise.resolve();window.HSEAuth={ready,email:'demo@local',role:'manager',viewAs:false,MANAGERS:['demo@local'],EXPERTS:{},token:async()=>'local-demo-token',logout:()=>{location.reload()},canSeeExams:()=>true,isExamFollowup:()=>false,visibleFollowups:x=>x,switchToExpert:()=>{},switchToManager:()=>{}};
+    const ready=Promise.resolve();window.HSEAuth={ready,email:'demo@armangostar.local',role:'manager',viewAs:false,MANAGERS:['demo@local'],EXPERTS:{},token:async()=>'local-demo-token',logout:()=>{location.reload()},canSeeExams:()=>true,isExamFollowup:()=>false,visibleFollowups:x=>x,switchToExpert:()=>{},switchToManager:()=>{}};
     window.HSEP={isTerminated:e=>!!(e&&e.termination_date),isActive:e=>!e||!e.termination_date,active:(a)=>a||[]};
     window.HSEDB={reset(){localStorage.removeItem(DBKEY);location.reload()},export(){return JSON.stringify(db,null,2)}};
     document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='نسخه دمو محلی | داده‌ها ساختگی‌اند و در همین مرورگر ذخیره می‌شوند | بازنشانی داده‌ها';b.style.cssText='position:sticky;top:0;z-index:99999;background:#fff2cc;color:#784b00;padding:8px 14px;text-align:center;font:13px Vazirmatn,sans-serif';b.onclick=()=>{if(confirm('تمام داده‌های آزمایشی به حالت اولیه برگردد؟'))HSEDB.reset()};document.body.prepend(b)});
+
+    /* پاکسازی هویت سازمانی و داده‌ها برای دمو مستقل */
+    const replacements = [
+      [/گروه صنعتی سپهرآیین|سپهرآیین|سپهر|SepehrAyin|SepehrAyin/gi,'شرکت آرمان‌گستر ایمن'],
+      [/خوارزمی|گسترش فناوری خوارزمی|Kharazmi/gi,'شرکت آرمان‌گستر ایمن'],
+      [/گرم‌دره|گَرمدره|Garmdareh/gi,'شهرک صنعتی نمونه'],
+      [/کاتالیست|جاذب|هیدروتریتینگ|اکسیداسیون/gi,'فرایند تولید'],
+      [/واحد فناوری اطلاعات/g,'واحد سامانه‌ها و پشتیبانی']
+    ];
+    const clean = v => { if(typeof v==='string'){let s=v;for(const [re,to] of replacements)s=s.replace(re,to);return s;} if(Array.isArray(v))return v.map(clean); if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=clean(v[k]);} return v; };
+    clean(db); persist();
+    const scrubDom = root => {
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      const nodes=[]; while(w.nextNode())nodes.push(w.currentNode);
+      nodes.forEach(n=>{let s=n.nodeValue;for(const [re,to] of replacements)s=s.replace(re,to);if(s!==n.nodeValue)n.nodeValue=s;});
+      root.querySelectorAll('[title],[aria-label],[placeholder],img[alt]').forEach(el=>['title','aria-label','placeholder','alt'].forEach(k=>{if(el.hasAttribute(k)){let s=el.getAttribute(k);for(const [re,to] of replacements)s=s.replace(re,to);el.setAttribute(k,s);}}));
+    };
+    const addDemoGuide = () => {
+      if(document.getElementById('demo-guide-launch'))return;
+      scrubDom(document.body);
+      const style=document.createElement('style');style.textContent='#demo-guide-launch{position:fixed;z-index:100001;left:16px;bottom:84px;border:0;border-radius:999px;background:#0f766e;color:white;padding:11px 16px;font:700 13px Vazirmatn,Tahoma;box-shadow:0 5px 20px #0003;cursor:pointer}#demo-guide{position:fixed;z-index:100002;inset:0;background:#07111dcc;display:none;align-items:center;justify-content:center;padding:18px;font-family:Vazirmatn,Tahoma;direction:rtl}#demo-guide.on{display:flex}#demo-guide .dg-card{background:var(--card,#fff);color:var(--tx,#17202a);width:min(560px,100%);border-radius:18px;padding:22px;box-shadow:0 20px 70px #0005}#demo-guide .dg-top{display:flex;justify-content:space-between;align-items:center;gap:12px}#demo-guide .dg-step{color:#0f766e;font-size:12px;font-weight:800}#demo-guide h2{margin:8px 0;font-size:20px}#demo-guide p{line-height:2;font-size:14px}#demo-guide .dg-actions{display:flex;gap:8px;justify-content:space-between;margin-top:18px}#demo-guide button{border:1px solid #cbd5e1;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;background:transparent;color:inherit}#demo-guide .dg-primary{background:#0f766e;color:#fff;border-color:#0f766e}';
+      document.head.appendChild(style);
+      const launch=document.createElement('button');launch.id='demo-guide-launch';launch.textContent='راهنمای شروع کار';launch.onclick=()=>openGuide(0);document.body.appendChild(launch);
+      const modal=document.createElement('div');modal.id='demo-guide';modal.innerHTML='<div class="dg-card" role="dialog" aria-modal="true" aria-labelledby="dg-title"><div class="dg-top"><span class="dg-step" id="dg-step"></span><button id="dg-close" type="button">بستن ×</button></div><h2 id="dg-title"></h2><p id="dg-body"></p><div class="dg-actions"><button id="dg-prev" type="button">مرحله قبل</button><button id="dg-next" class="dg-primary" type="button">مرحله بعد</button></div></div>';document.body.appendChild(modal);
+      const file=(location.pathname.split('/').pop()||'index.html').replace('.html','');
+      const guides={
+       index:[['آشنایی با صفحه اصلی','از صفحه اصلی می‌توانید به ماژول‌های مختلف بروید. از جستجوی بالای فهرست برای پیدا کردن سریع ماژول استفاده کنید.'],['انتخاب ماژول','برای شروع، یکی از بخش‌های بازرسی، ارزیابی ریسک، آموزش یا تجهیزات را باز کنید.'],['بررسی اطلاعات نمونه','فهرست‌ها، شاخص‌ها و نمودارها با داده‌های ساختگی پر شده‌اند تا مسیر کار قابل مشاهده باشد.'],['ثبت و پیگیری','در ماژول‌ها فرم ثبت را باز کنید، یک مورد آزمایشی اضافه کنید و وضعیت آن را تغییر دهید.'],['بازنشانی دمو','از نوار دمو در بالای صفحه یا دکمه بازنشانی، داده‌ها را به حالت اولیه برگردانید.']],
+       checklists:[['فهرست بازرسی','چک‌لیست یا محل بازرسی را انتخاب کنید و موارد ثبت‌شده را مرور کنید.'],['ثبت یافته','یک مورد عدم انطباق آزمایشی ثبت کنید و شدت و مسئول پیگیری را تعیین کنید.'],['پیگیری اقدام','وضعیت اقدام را تغییر دهید و نتیجه را در سوابق پیگیری ثبت کنید.']],
+       action:[['مرکز اقدام','اقدامات باز، در حال انجام و بسته‌شده را بررسی کنید.'],['اولویت و مسئول','برای هر اقدام مسئول، مهلت و اولویت تعیین کنید.'],['بستن اقدام','پس از ثبت شواهد و توضیح، وضعیت را به بسته‌شده تغییر دهید.']],
+       employees:[['فهرست کارکنان','اطلاعات پرسنل نمونه و واحد سازمانی را مرور کنید.'],['جستجو و فیلتر','با نام، کد پرسنلی یا واحد جستجو کنید و وضعیت فعال را فیلتر کنید.'],['حریم داده','تمام اشخاص و اطلاعات این محیط ساختگی‌اند و به سازمان واقعی ارتباط ندارند.']]
+      };
+      const common=guides[file]||[['آشنایی با ماژول','ابتدا فهرست اطلاعات نمونه را مرور کنید و از جستجو و فیلتر برای محدود کردن نتایج استفاده کنید.'],['ثبت اطلاعات آزمایشی','دکمه ثبت یا افزودن را انتخاب کنید، فیلدهای ضروری را تکمیل و ذخیره کنید.'],['ویرایش و پیگیری','یک ردیف را باز کنید و در صورت وجود، وضعیت یا مسئول پیگیری را تغییر دهید.'],['گزارش‌گیری','از بخش گزارش یا خروجی، خلاصه اطلاعات ماژول را بررسی کنید.']];
+      let step=0;
+      function render(){document.getElementById('dg-step').textContent='مرحله '+(step+1)+' از '+common.length;document.getElementById('dg-title').textContent=common[step][0];document.getElementById('dg-body').textContent=common[step][1];document.getElementById('dg-prev').disabled=step===0;document.getElementById('dg-next').textContent=step===common.length-1?'پایان راهنما':'مرحله بعد';}
+      function openGuide(n){step=n;render();modal.classList.add('on');}
+      document.getElementById('dg-close').onclick=()=>modal.classList.remove('on');document.getElementById('dg-prev').onclick=()=>{step=Math.max(0,step-1);render();};document.getElementById('dg-next').onclick=()=>{if(step===common.length-1)modal.classList.remove('on');else{step++;render();}};modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on');});
+      const observer=new MutationObserver(()=>{if(!document.body)return; scrubDom(document.body);});observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addDemoGuide,{once:true});else addDemoGuide();
+
     return;
   }
 
