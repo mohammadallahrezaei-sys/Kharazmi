@@ -1,7 +1,8 @@
 /* ورود اجباری و نقش‌ها برای کل نرم‌افزار HSE.
    استفاده: اولین اسکریپت <head> هر صفحه:  <script src="auth.js"></script>
    صفحه‌ی فقط‌مدیر:  <script src="auth.js" data-roles="manager"></script> */
-(function () {\n  /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
+(function () {
+  /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
   if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname === 'raw.githack.com')) {
     const DBKEY='sepehr_hse_demo_db_v2';
     const seed={
