@@ -116,11 +116,21 @@
     const match=(row,params)=>{for(const [k,v] of params){if(['select','order','limit','offset','on_conflict'].includes(k))continue;const m=v.match(/^(eq|neq|gt|gte|lt|lte|ilike|like|is)\.(.*)$/);if(!m)continue;const a=row[k],b=decode(m[2]);if(m[1]==='eq'&&String(a)!==b)return false;if(m[1]==='neq'&&String(a)===b)return false;if(m[1]==='is'&&String(a)!==b)return false;if(m[1]==='ilike'||m[1]==='like'){const q=b.replace(/%/g,'').toLowerCase();if(!String(a||'').toLowerCase().includes(q))return false;}if(['gt','gte','lt','lte'].includes(m[1])){if(m[1]==='gt'&&!(a>b)||m[1]==='gte'&&!(a>=b)||m[1]==='lt'&&!(a<b)||m[1]==='lte'&&!(a<=b))return false;}}return true};
     const mockFetch=async(input,init={})=>{
       const url=typeof input==='string'?input:input.url;const u=new URL(url,location.href);
-      if(!/supabase\.co\/(rest\/v1|storage\/v1|functions\/v1)/.test(u.href))return nativeFetch(input,init);
+      const isSupabase=/supabase\.co\/(rest\/v1|storage\/v1|functions\/v1)/.test(u.href);
+      if(u.origin!==location.origin&&!isSupabase)return json({error:'در حالت دمو، ارتباط با سرویس‌های بیرونی غیرفعال است.'},503);
+      if(!isSupabase)return nativeFetch(input,init);
       if(u.pathname.includes('/storage/v1/'))return json({Key:'demo-local-file',message:'فایل فقط در محیط دمو نگهداری می‌شود.'});
       if(u.pathname.includes('/functions/v1/'))return json({ok:true,mode:'local-demo',message:'در نسخه دمو سرویس هوش مصنوعی اجرا نمی‌شود.'});
+      const method=String(init.method||'GET').toUpperCase();
+      if(u.pathname.includes('/rest/v1/rpc/'))return json({ok:true,mode:'local-demo',message:'عملیات نمایشی در محیط محلی اجرا شد.'});
       const table=decodeURIComponent(u.pathname.split('/').pop());db[table]=Array.isArray(db[table])?db[table]:[];
-      const list=db[table],method=String(init.method||'GET').toUpperCase(),params=[...u.searchParams.entries()];
+      const list=db[table],params=[...u.searchParams.entries()];
+      if((method==='GET'||method==='HEAD')&&list.length===0){
+        const cols=(u.searchParams.get('select')||'id,title,name,unit,status,date,description').split(',').map(x=>x.trim().split(':').pop().split('(')[0]).filter(Boolean);
+        const value=(k,i)=>{const q=k.toLowerCase();if(q==='id'||q.endsWith('_id'))return i+1;if(/date|_at|_on/.test(q))return '1405/10/'+String(10+i).padStart(2,'0');if(/year/.test(q))return 1405;if(/score|rate|percent|duration|hours|count|quantity|stock/.test(q))return 80-i*5;if(/status|state|result/.test(q))return i===0?'در حال پیگیری':i===1?'در حال انجام':'بسته‌شده';if(/unit|department|location|hall|place/.test(q))return ['مونتاژ','انبار مرکزی','تأسیسات'][i];if(/name|person|employee|responsible|inspector|owner|trainer/.test(q))return ['آرمان فرهمند','نگار دادخواه','سامان نیک‌پی'][i];if(/code|number|no/.test(q))return 'DMO-'+String(100+i);if(/description|note|comment|detail|summary/.test(q))return 'نمونه آزمایشی برای نمایش گردش‌کار این بخش؛ اطلاعات واقعی نیست.';if(/type|category|priority|level/.test(q))return ['عمومی','متوسط','بالا'][i];if(/title|subject|activity|hazard|action|question/.test(q))return ['بازبینی شرایط ایمنی محیط کار','پیگیری اقدام اصلاحی','تکمیل چک‌لیست دوره‌ای'][i];return 'نمونه نمایشی';};
+        for(let i=0;i<3;i++){const row={id:i+1};cols.forEach(k=>row[k]=value(k,i));for(const [k,v] of params){const m=v.match(/^(eq|neq)\\.(.*)$/);if(m&&m[1]==='eq'&&!(k in row))row[k]=decode(m[2]);}list.push(row);}
+        persist();
+      }
       let selected=list.filter(row=>match(row,params));
       if(method==='GET'||method==='HEAD'){
         const ord=u.searchParams.get('order');if(ord){const [field,dir]=ord.split('.');selected.sort((a,b)=>(a[field]>b[field]?1:a[field]<b[field]?-1:0)*(dir==='desc'?-1:1))}
