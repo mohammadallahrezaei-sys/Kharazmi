@@ -1,7 +1,7 @@
 name: Deploy HSE local demo
 on:
   push:
-    branches: [demo/local-browser-faithful]
+    branches: [hse-local-demo]
   workflow_dispatch:
 permissions:
   contents: read
