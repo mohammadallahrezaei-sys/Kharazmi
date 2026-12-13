@@ -1,7 +1,70 @@
 /* ورود اجباری و نقش‌ها برای کل نرم‌افزار HSE.
    استفاده: اولین اسکریپت <head> هر صفحه:  <script src="auth.js"></script>
    صفحه‌ی فقط‌مدیر:  <script src="auth.js" data-roles="manager"></script> */
-(function () {
+(function () {\n  /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
+  if (new URLSearchParams(location.search).has('localdemo') || location.hostname.endsWith('github.io')) {
+    const DBKEY='khz_local_demo_db_v1';
+    const seed={
+      employees:[
+        {id:1,emp_id:'D-1001',first_name:'علی',last_name:'نمونه',unit:'تولید',job_title:'اپراتور',status:'active'},
+        {id:2,emp_id:'D-1002',first_name:'مریم',last_name:'آزمایشی',unit:'آزمایشگاه',job_title:'کارشناس',status:'active'},
+        {id:3,emp_id:'D-1003',first_name:'رضا',last_name:'دمو',unit:'تعمیرات',job_title:'تکنسین',status:'active'}
+      ],
+      trainings:[
+        {id:1,title:'استفاده ایمن از تجهیزات حفاظت فردی',training_type:'periodic',training_date:'1405/09/20',duration:2,trainer:'کارشناس HSE'},
+        {id:2,title:'اطفای حریق مقدماتی',training_type:'onboarding',training_date:'1405/10/05',duration:3,trainer:'مدرس نمونه'}
+      ],
+      training_attendees:[
+        {id:1,training_id:1,employee_id:1,attended:true},{id:2,training_id:1,employee_id:2,attended:true},
+        {id:3,training_id:2,employee_id:3,attended:true}
+      ],
+      findings:[
+        {id:1,title:'مسیر دسترسی به کپسول مسدود است',module:'بازرسی عمومی',unit:'تولید',status:'open',priority:'high',assigned_to:'کارشناس HSE',due_date:'1405-10-25'},
+        {id:2,title:'حفاظ دستگاه نیازمند بازبینی است',module:'بازرسی ماشین‌آلات',unit:'تعمیرات',status:'in_progress',priority:'medium',assigned_to:'سرپرست تعمیرات',due_date:'1405-10-28'}
+      ],
+      equipment:[
+        {id:1,code:'EQ-001',name:'کپسول آتش‌نشانی',unit:'تولید',status:'active'},
+        {id:2,code:'EQ-002',name:'دستگاه تهویه موضعی',unit:'آزمایشگاه',status:'active'}
+      ],
+      incidents:[{id:1,incident_date:'1405/09/18',unit:'انبار',incident_type:'شبه‌حادثه',description:'لغزش بدون آسیب',status:'در دست بررسی'}],
+      contractors:[{id:1,name:'پیمانکار نمونه',contract_no:'D-01',status:'active'}]
+    };
+    let db;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
+    if(!db||typeof db!=='object'){db=seed;try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}}
+    const persist=()=>{try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}};
+    const json=(data,status=200,headers={})=>new Response(data==null?null:JSON.stringify(data),{status,headers:{'Content-Type':'application/json',...headers}});
+    const decode=v=>{try{return decodeURIComponent(v.replace(/\+/g,' '))}catch(e){return v}};
+    const match=(row,params)=>{for(const [k,v] of params){if(['select','order','limit','offset','on_conflict'].includes(k))continue;const m=v.match(/^(eq|neq|gt|gte|lt|lte|ilike|like|is)\.(.*)$/);if(!m)continue;const a=row[k],b=decode(m[2]);if(m[1]==='eq'&&String(a)!==b)return false;if(m[1]==='neq'&&String(a)===b)return false;if(m[1]==='is'&&String(a)!==b)return false;if(m[1]==='ilike'||m[1]==='like'){const q=b.replace(/%/g,'').toLowerCase();if(!String(a||'').toLowerCase().includes(q))return false;}if(['gt','gte','lt','lte'].includes(m[1])){if(m[1]==='gt'&&!(a>b)||m[1]==='gte'&&!(a>=b)||m[1]==='lt'&&!(a<b)||m[1]==='lte'&&!(a<=b))return false;}}return true};
+    const mockFetch=async(input,init={})=>{
+      const url=typeof input==='string'?input:input.url;const u=new URL(url,location.href);
+      if(!/supabase\.co\/(rest\/v1|storage\/v1|functions\/v1)/.test(u.href))return nativeFetch(input,init);
+      if(u.pathname.includes('/storage/v1/'))return json({Key:'demo-local-file',message:'فایل فقط در محیط دمو نگهداری می‌شود.'});
+      if(u.pathname.includes('/functions/v1/'))return json({ok:true,mode:'local-demo',message:'در نسخه دمو سرویس هوش مصنوعی اجرا نمی‌شود.'});
+      const table=decodeURIComponent(u.pathname.split('/').pop());db[table]=Array.isArray(db[table])?db[table]:[];
+      const list=db[table],method=String(init.method||'GET').toUpperCase(),params=[...u.searchParams.entries()];
+      let selected=list.filter(row=>match(row,params));
+      if(method==='GET'||method==='HEAD'){
+        const ord=u.searchParams.get('order');if(ord){const [field,dir]=ord.split('.');selected.sort((a,b)=>(a[field]>b[field]?1:a[field]<b[field]?-1:0)*(dir==='desc'?-1:1))}
+        const off=Number(u.searchParams.get('offset')||0),lim=Number(u.searchParams.get('limit')||1000);selected=selected.slice(off,off+lim);
+        const cols=u.searchParams.get('select');if(cols&&cols!=='*'){const names=cols.split(',').map(x=>x.trim().split(':').pop());selected=selected.map(r=>Object.fromEntries(names.filter(n=>n in r).map(n=>[n,r[n]])))}
+        return json(selected,200,{'Content-Range':`0-${Math.max(0,selected.length-1)}/${selected.length}`});
+      }
+      let body=[];try{const b=init.body??(input instanceof Request?await input.clone().text():null);body=b?JSON.parse(b):null}catch(e){body=null}
+      if(method==='POST'){
+        const incoming=Array.isArray(body)?body:[body||{}];const created=incoming.map(item=>({...item,id:item.id??Math.max(0,...list.map(x=>Number(x.id)||0))+1}));list.push(...created);persist();return json(created,201);
+      }
+      if(method==='PATCH'){const patch=body||{};selected.forEach(row=>Object.assign(row,patch));persist();return json(selected)}
+      if(method==='DELETE'){db[table]=list.filter(row=>!selected.includes(row));persist();return json(selected)}
+      return json({message:'روش درخواست در دمو پشتیبانی نمی‌شود.'},200);
+    };
+    const nativeFetch=window.fetch.bind(window);window.fetch=mockFetch;
+    const ready=Promise.resolve();window.HSEAuth={ready,email:'demo@local',role:'manager',viewAs:false,MANAGERS:['demo@local'],EXPERTS:{},token:async()=>'local-demo-token',logout:()=>{location.reload()},canSeeExams:()=>true,isExamFollowup:()=>false,visibleFollowups:x=>x,switchToExpert:()=>{},switchToManager:()=>{}};
+    window.HSEP={isTerminated:e=>!!(e&&e.termination_date),isActive:e=>!e||!e.termination_date,active:(a)=>a||[]};
+    window.HSEDB={reset(){localStorage.removeItem(DBKEY);location.reload()},export(){return JSON.stringify(db,null,2)}};
+    document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='نسخه دمو محلی | داده‌ها ساختگی‌اند و در همین مرورگر ذخیره می‌شوند | بازنشانی داده‌ها';b.style.cssText='position:sticky;top:0;z-index:99999;background:#fff2cc;color:#784b00;padding:8px 14px;text-align:center;font:13px Vazirmatn,sans-serif';b.onclick=()=>{if(confirm('تمام داده‌های آزمایشی به حالت اولیه برگردد؟'))HSEDB.reset()};document.body.prepend(b)});
+    return;
+  }
+
   /* استایل واکنش‌گرا و یکپارچه در تمام ماژول‌ها */
   (function(){function add(){if(document.getElementById('hse-responsive-css'))return;var l=document.createElement('link');l.id='hse-responsive-css';l.rel='stylesheet';l.href='responsive.css?v=1';(document.head||document.documentElement).appendChild(l);}if(document.head)add();else document.addEventListener('DOMContentLoaded',add,{once:true});})();
 
