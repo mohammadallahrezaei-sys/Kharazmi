@@ -3,7 +3,7 @@
    صفحه‌ی فقط‌مدیر:  <script src="auth.js" data-roles="manager"></script> */
 (function () {
   /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
-  if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname === 'raw.githack.com')) {
+  if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname.endsWith('.onrender.com') || location.hostname === 'raw.githack.com')) {
     const DBKEY='armangostar_hse_demo_db_v4';
     const seed={
       employees:[
