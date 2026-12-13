@@ -3,31 +3,87 @@
    صفحه‌ی فقط‌مدیر:  <script src="auth.js" data-roles="manager"></script> */
 (function () {\n  /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
   if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname === 'raw.githack.com')) {
-    const DBKEY='khz_local_demo_db_v1';
+    const DBKEY='sepehr_hse_demo_db_v2';
     const seed={
       employees:[
-        {id:1,emp_id:'D-1001',first_name:'علی',last_name:'نمونه',unit:'تولید',job_title:'اپراتور',status:'active'},
-        {id:2,emp_id:'D-1002',first_name:'مریم',last_name:'آزمایشی',unit:'آزمایشگاه',job_title:'کارشناس',status:'active'},
-        {id:3,emp_id:'D-1003',first_name:'رضا',last_name:'دمو',unit:'تعمیرات',job_title:'تکنسین',status:'active'}
-      ],
+        ['E-1001','آرمان','فرهمند','تولید','اپراتور خط','active'],['E-1002','نگار','دادخواه','آزمایشگاه','کارشناس آزمایشگاه','active'],
+        ['E-1003','سامان','نیک‌پی','تعمیرات','تکنسین مکانیک','active'],['E-1004','هستی','راد','انبار','انباردار','active'],
+        ['E-1005','پارسا','مهرگان','تولید','سرپرست شیفت','active'],['E-1006','یلدا','کیانی','اداری','کارشناس منابع انسانی','active'],
+        ['E-1007','امیرعلی','شریفی','تأسیسات','تکنسین برق','active'],['E-1008','ترانه','موسوی','تولید','اپراتور بسته‌بندی','active'],
+        ['E-1009','بهنام','ساعی','حمل‌ونقل','راننده لیفتراک','active'],['E-1010','آوا','نوری','کیفیت','کارشناس کنترل کیفیت','active'],
+        ['E-1011','کیان','بهرامی','تعمیرات','سرپرست تعمیرات','active'],['E-1012','مهسا','جهانگیری','HSE','کارشناس ایمنی','active'],
+        ['E-1013','نوید','اکبری','تولید','اپراتور فرایند','active'],['E-1014','سحر','پویان','انبار','کمک انباردار','active'],
+        ['E-1015','شایان','رستگار','تأسیسات','تکنسین ابزار دقیق','active'],['E-1016','الناز','پارسا','تولید','اپراتور خط','active'],
+        ['E-1017','مهراد','صالحی','حمل‌ونقل','راننده لیفتراک','active'],['E-1018','روژان','امینی','اداری','کارشناس اداری','active']
+      ].map((x,i)=>({id:i+1,emp_id:x[0],first_name:x[1],last_name:x[2],unit:x[3],department:x[3],job_title:x[4],status:x[5],employment_type:'رسمی',hire_date:'1402/02/01',phone:'09'+String(120000000+i*137).slice(0,9)})),
       trainings:[
-        {id:1,title:'استفاده ایمن از تجهیزات حفاظت فردی',training_type:'periodic',training_date:'1405/09/20',duration:2,trainer:'کارشناس HSE'},
-        {id:2,title:'اطفای حریق مقدماتی',training_type:'onboarding',training_date:'1405/10/05',duration:3,trainer:'مدرس نمونه'}
+        {id:1,title:'آشنایی با خطرات محیط کار و گزارش‌دهی',training_type:'onboarding',training_date:'1405/09/12',duration:2,trainer:'مهسا امینی',location:'سالن آموزش سپهر'},
+        {id:2,title:'کار ایمن با مواد شیمیایی',training_type:'periodic',training_date:'1405/09/18',duration:3,trainer:'مهندس نادری',location:'سالن آموزش سپهر'},
+        {id:3,title:'اطفای حریق و تخلیه اضطراری',training_type:'periodic',training_date:'1405/10/02',duration:4,trainer:'مرکز آموزش ایمن',location:'محوطه مانور'},
+        {id:4,title:'ایمنی لیفتراک و تردد داخلی',training_type:'on_job',training_date:'1405/10/08',duration:2,trainer:'سرپرست حمل‌ونقل',location:'انبار مرکزی'},
+        {id:5,title:'اصول ارگونومی در کار با رایانه',training_type:'periodic',training_date:'1405/10/15',duration:1,trainer:'کارشناس HSE',location:'سالن جلسات'}
       ],
-      training_attendees:[
-        {id:1,training_id:1,employee_id:1,attended:true},{id:2,training_id:1,employee_id:2,attended:true},
-        {id:3,training_id:2,employee_id:3,attended:true}
-      ],
+      training_attendees:Array.from({length:18},(_,i)=>({id:i+1,training_id:i<5?1:i<9?2:i<13?3:i<16?4:5,employee_id:i+1,attended:i!==7,score: i%3===0?90: i%3===1?85:78})),
       findings:[
-        {id:1,title:'مسیر دسترسی به کپسول مسدود است',module:'بازرسی عمومی',unit:'تولید',status:'open',priority:'high',assigned_to:'کارشناس HSE',due_date:'1405-10-25'},
-        {id:2,title:'حفاظ دستگاه نیازمند بازبینی است',module:'بازرسی ماشین‌آلات',unit:'تعمیرات',status:'in_progress',priority:'medium',assigned_to:'سرپرست تعمیرات',due_date:'1405-10-28'}
+        {id:1,title:'مسیر دسترسی به خاموش‌کننده مسدود است',module:'بازرسی عمومی',unit:'تولید',status:'open',priority:'high',assigned_to:'آرمان فرهمند',due_date:'1405-10-25',description:'جابجایی اقلام انباشته‌شده در مسیر دسترسی'},
+        {id:2,title:'حفاظ متحرک دستگاه نیازمند تنظیم است',module:'بازرسی ماشین‌آلات',unit:'تعمیرات',status:'in_progress',priority:'medium',assigned_to:'کیان بهرامی',due_date:'1405-10-28',description:'بازبینی میکروسوئیچ و عملکرد حفاظ'},
+        {id:3,title:'نقص در برچسب‌گذاری ظروف مواد',module:'مواد شیمیایی',unit:'آزمایشگاه',status:'closed',priority:'low',assigned_to:'نگار دادخواه',due_date:'1405-10-18',description:'برچسب‌گذاری مجدد ظروف مصرفی'},
+        {id:4,title:'نیاز به اصلاح نوار هشدار محدوده تردد',module:'انبار',unit:'انبار',status:'open',priority:'medium',assigned_to:'هستی راد',due_date:'1405-11-02',description:'تجدید خط‌کشی مسیر عابر و لیفتراک'},
+        {id:5,title:'ثبت ناقص چک‌لیست پیش از شروع شیفت',module:'بازرسی',unit:'تولید',status:'in_progress',priority:'low',assigned_to:'پارسا مهرگان',due_date:'1405-10-30',description:'تکمیل آموزش سرپرستان شیفت'}
+      ],
+      risks:[
+        {id:1,activity:'جابجایی بار با لیفتراک',hazard:'برخورد وسیله نقلیه با عابر',unit:'انبار',probability:3,severity:4,risk_score:12,level:'زیاد',control:'تفکیک مسیر و محدودیت سرعت'},
+        {id:2,activity:'شست‌وشوی تجهیزات',hazard:'تماس پوستی با ماده شیمیایی',unit:'تولید',probability:2,severity:4,risk_score:8,level:'متوسط',control:'دستکش مقاوم و دستورالعمل کار'},
+        {id:3,activity:'تعمیر تابلو برق',hazard:'برق‌گرفتگی',unit:'تأسیسات',probability:2,severity:5,risk_score:10,level:'زیاد',control:'قفل و برچسب‌گذاری انرژی'},
+        {id:4,activity:'کار با دستگاه برش',hazard:'گیرکردن دست در نقطه خطر',unit:'تولید',probability:3,severity:5,risk_score:15,level:'زیاد',control:'حفاظ ثابت و آموزش اپراتور'},
+        {id:5,activity:'کار اداری با رایانه',hazard:'وضعیت نامناسب نشستن',unit:'اداری',probability:3,severity:2,risk_score:6,level:'متوسط',control:'تنظیم صندلی و وقفه فعال'}
       ],
       equipment:[
-        {id:1,code:'EQ-001',name:'کپسول آتش‌نشانی',unit:'تولید',status:'active'},
-        {id:2,code:'EQ-002',name:'دستگاه تهویه موضعی',unit:'آزمایشگاه',status:'active'}
+        {id:1,code:'FIR-001',name:'خاموش‌کننده پودر و گاز ۶ کیلوگرمی',category:'اطفای حریق',unit:'تولید',location:'سالن تولید A',status:'active',inspection_due:'1405/11/15'},
+        {id:2,code:'LFT-001',name:'لیفتراک برقی ۲.۵ تن',category:'حمل‌ونقل',unit:'انبار',location:'انبار مرکزی',status:'active',inspection_due:'1405/11/10'},
+        {id:3,code:'VEN-003',name:'هواکش موضعی میز توزین',category:'تهویه',unit:'آزمایشگاه',location:'آزمایشگاه کنترل',status:'active',inspection_due:'1405/12/01'},
+        {id:4,code:'PRS-002',name:'مخزن هوای فشرده',category:'مخزن تحت فشار',unit:'تأسیسات',location:'اتاق کمپرسور',status:'active',inspection_due:'1405/11/20'},
+        {id:5,code:'ELC-004',name:'تابلو برق توزیع سالن',category:'برق',unit:'تولید',location:'سالن تولید B',status:'active',inspection_due:'1405/12/05'},
+        {id:6,code:'CRN-001',name:'جرثقیل سقفی ۵ تن',category:'حمل‌ونقل',unit:'تعمیرات',location:'سالن مونتاژ',status:'active',inspection_due:'1405/11/25'},
+        {id:7,code:'PPE-014',name:'دوش و چشم‌شوی اضطراری',category:'تجهیزات اضطراری',unit:'آزمایشگاه',location:'ورودی آزمایشگاه',status:'active',inspection_due:'1405/10/30'}
       ],
-      incidents:[{id:1,incident_date:'1405/09/18',unit:'انبار',incident_type:'شبه‌حادثه',description:'لغزش بدون آسیب',status:'در دست بررسی'}],
-      contractors:[{id:1,name:'پیمانکار نمونه',contract_no:'D-01',status:'active'}]
+      equipment_inspections:[
+        {id:1,equipment_id:1,inspection_date:'1405/10/01',result:'قابل استفاده',inspector:'مهسا امینی',next_date:'1405/11/15'},
+        {id:2,equipment_id:2,inspection_date:'1405/10/03',result:'نیازمند اصلاح جزئی',inspector:'کیان بهرامی',next_date:'1405/11/10'},
+        {id:3,equipment_id:4,inspection_date:'1405/10/05',result:'قابل استفاده',inspector:'مهسا امینی',next_date:'1405/11/20'}
+      ],
+      chemicals:[
+        {id:1,name:'ایزوپروپانول',cas:'67-63-0',unit:'آزمایشگاه',risk:'قابل اشتعال',storage:'کابینت مواد قابل اشتعال',sds:true},
+        {id:2,name:'سدیم هیدروکسید',cas:'1310-73-2',unit:'تولید',risk:'خورنده',storage:'کابینت مواد خورنده',sds:true},
+        {id:3,name:'استون',cas:'67-64-1',unit:'آزمایشگاه',risk:'قابل اشتعال',storage:'کابینت مواد قابل اشتعال',sds:true},
+        {id:4,name:'اسید سیتریک',cas:'77-92-9',unit:'کنترل کیفیت',risk:'محرک',storage:'قفسه مواد عمومی',sds:true}
+      ],
+      incidents:[
+        {id:1,incident_date:'1405/09/18',unit:'انبار',incident_type:'شبه‌حادثه',description:'لغزش پالت در زمان جابجایی بدون آسیب',status:'در دست بررسی',severity:'کم'},
+        {id:2,incident_date:'1405/09/25',unit:'تولید',incident_type:'کمک‌های اولیه',description:'خراش سطحی دست هنگام جابجایی قطعه',status:'بسته‌شده',severity:'کم'},
+        {id:3,incident_date:'1405/10/04',unit:'تأسیسات',incident_type:'شرایط ناایمن',description:'مشاهده کابل فرسوده در مسیر عبور',status:'اقدام اصلاحی',severity:'متوسط'}
+      ],
+      contractors:[{id:1,name:'فراز سازه ایمن',contract_no:'CTR-1405-07',status:'active',scope:'تعمیرات ساختمانی',supervisor:'بهرام یوسفی'},{id:2,name:'پویش تأسیسات نوین',contract_no:'CTR-1405-11',status:'active',scope:'سرویس تجهیزات',supervisor:'کامران رفیعی'},{id:3,name:'ره‌آورد حمل بار',contract_no:'CTR-1405-13',status:'active',scope:'حمل‌ونقل داخلی',supervisor:'مهدی زمانی'}],
+      behavior_observations:[{id:1,observation_date:'1405/10/02',unit:'تولید',behavior:'استفاده صحیح از عینک ایمنی',type:'ایمن',observer:'مهسا امینی'},{id:2,observation_date:'1405/10/06',unit:'انبار',behavior:'عبور از مسیر غیرمجاز',type:'نیازمند اصلاح',observer:'هستی راد'},{id:3,observation_date:'1405/10/09',unit:'تعمیرات',behavior:'عدم استفاده از گوشی محافظ',type:'نیازمند اصلاح',observer:'کیان بهرامی'}],
+      safety_cards:[{id:1,card_no:'SC-001',date:'1405/10/03',type:'پیشنهاد',unit:'تولید',description:'نصب آینه محدب در تقاطع مسیرها',status:'در حال پیگیری'},{id:2,card_no:'SC-002',date:'1405/10/07',type:'شبه‌حادثه',unit:'انبار',description:'نزدیک‌شدن بار به لبه قفسه',status:'اقدام اصلاحی'}],
+      pollutants:[{id:1,unit:'تولید',parameter:'صدا',result:84,unit_measure:'dBA',standard:85,date:'1405/08/15'},{id:2,unit:'آزمایشگاه',parameter:'روشنایی',result:420,unit_measure:'lux',standard:500,date:'1405/08/16'},{id:3,unit:'تعمیرات',parameter:'صدا',result:88,unit_measure:'dBA',standard:85,date:'1405/08/17'},{id:4,unit:'انبار',parameter:'روشنایی',result:310,unit_measure:'lux',standard:200,date:'1405/08/18'}],
+      clinic_visits:[{id:1,employee_id:2,visit_date:'1405/10/02',visit_type:'معاینه دوره‌ای',result:'ارجاع به پزشک',followup:'پیگیری نتیجه'},{id:2,employee_id:8,visit_date:'1405/10/04',visit_type:'کمک‌های اولیه',result:'اقدام اولیه انجام شد',followup:'بسته‌شده'}],
+      occupational_diseases:[{id:1,employee_id:3,unit:'تعمیرات',case_type:'مشکوک به اختلال اسکلتی عضلانی',status:'در حال پیگیری',year:1405},{id:2,employee_id:9,unit:'حمل‌ونقل',case_type:'کاهش شنوایی نیازمند بررسی',status:'ارجاع طب کار',year:1405}],
+      phonebook:[{id:1,unit:'HSE',name:'مهسا امینی',internal:'210',mobile:'09120000011'},{id:2,unit:'اورژانس',name:'مرکز فوریت‌های داخلی',internal:'115',mobile:'-'},{id:3,unit:'تأسیسات',name:'امیرعلی شریفی',internal:'230',mobile:'09120000007'},{id:4,unit:'نگهبانی',name:'اتاق کنترل',internal:'100',mobile:'-'}],
+      committee_sessions:[{id:1,session_no:'1405-08',session_date:'1405/10/10',subject:'بررسی وضعیت اقدامات اصلاحی و برنامه مانور',status:'برگزارشده'},{id:2,session_no:'1405-09',session_date:'1405/11/10',subject:'بازنگری ارزیابی ریسک واحدهای عملیاتی',status:'برنامه‌ریزی‌شده'}],
+      committee_actions:[{id:1,session_id:1,title:'تکمیل خط‌کشی مسیر تردد',responsible:'هستی راد',due_date:'1405/10/25',status:'در حال انجام'},{id:2,session_id:1,title:'بازبینی برنامه آموزش پیمانکاران',responsible:'مهسا امینی',due_date:'1405/11/01',status:'باز'}],
+      objectives:[{id:1,title:'کاهش حوادث منجر به آسیب',indicator:'نرخ تکرار حادثه',target:10,current:12,unit:'HSE',year:1405},{id:2,title:'افزایش تکمیل آموزش‌های الزامی',indicator:'درصد تحقق آموزش',target:95,current:82,unit:'منابع انسانی',year:1405},{id:3,title:'بستن به‌موقع اقدامات اصلاحی',indicator:'درصد اقدام بسته‌شده',target:90,current:76,unit:'واحدهای عملیاتی',year:1405}],
+      obligations:[{id:1,title:'پایش آلاینده‌های محیط کار',owner:'HSE',period:'شش‌ماهه',next_date:'1405/12/15',status:'در موعد'},{id:2,title:'بازرسی دوره‌ای تجهیزات حمل بار',owner:'تعمیرات',period:'سه‌ماهه',next_date:'1405/11/20',status:'نزدیک سررسید'},{id:3,title:'مانور تخلیه اضطراری',owner:'HSE',period:'سالانه',next_date:'1405/12/01',status:'برنامه‌ریزی'}],
+      worklogs:[{id:1,employee:'مهسا امینی',date:'1405/10/10',activity:'بازرسی سالن تولید و پیگیری اقدامات',hours:3,status:'ثبت‌شده'},{id:2,employee:'کیان بهرامی',date:'1405/10/10',activity:'بازبینی حفاظ دستگاه برش',hours:2,status:'ثبت‌شده'}],
+      weekly_verifications:[{id:1,week:'هفته دوم دی',unit:'تولید',verifier:'سرپرست تولید',result:'نیازمند پیگیری',notes:'تکمیل حفاظ دستگاه'},{id:2,week:'هفته دوم دی',unit:'انبار',verifier:'مدیر لجستیک',result:'قابل قبول',notes:'اصلاح مسیر عابر'}],
+      ergo_followups:[{id:1,unit:'اداری',workstation:'میز کار رایانه',method:'ROSA',score:5,action:'تنظیم ارتفاع مانیتور و صندلی',status:'در حال اقدام'},{id:2,unit:'بسته‌بندی',workstation:'ایستگاه بسته‌بندی',method:'RULA',score:6,action:'اصلاح ارتفاع سطح کار',status:'باز'}],
+      disciplinary_records:[{id:1,employee_id:9,date:'1405/09/28',type:'تذکر آموزشی',subject:'رعایت سرعت مجاز لیفتراک',status:'ثبت‌شده'},{id:2,employee_id:13,date:'1405/10/05',type:'تشویق',subject:'گزارش به‌موقع شرایط ناایمن',status:'ثبت‌شده'}],
+      hse_quizzes:[{id:1,title:'آزمون ایمنی عمومی',date:'1405/10/12',question_count:10,pass_score:70,status:'فعال'},{id:2,title:'آزمون مواد شیمیایی',date:'1405/10/20',question_count:8,pass_score:70,status:'فعال'}],
+      quiz_questions:[{id:1,quiz_id:1,question:'در زمان مشاهده شرایط ناایمن چه اقدامی اولویت دارد؟',answer:'گزارش به سرپرست و ثبت در سامانه'},{id:2,quiz_id:1,question:'کدام مسیر باید همواره باز بماند؟',answer:'مسیر خروج اضطراری'}],
+      procedures:[{id:1,title:'روش اجرایی شناسایی و ارزیابی ریسک',code:'PR-HSE-01',revision:2,status:'مصوب'},{id:2,title:'دستورالعمل کار ایمن با مواد شیمیایی',code:'WI-HSE-04',revision:1,status:'مصوب'},{id:3,title:'روش اجرایی مدیریت پیمانکاران',code:'PR-HSE-07',revision:1,status:'در بازنگری'}],
+      instructions:[{id:1,title:'راهنمای استفاده از خاموش‌کننده',category:'اطفای حریق',revision:1,status:'منتشرشده'},{id:2,title:'راهنمای ایمنی کار با لیفتراک',category:'حمل‌ونقل',revision:2,status:'منتشرشده'}],
+      evaluations:[{id:1,unit:'تولید',period:'پاییز ۱۴۰۵',score:82,rank:'خوب'},{id:2,unit:'انبار',period:'پاییز ۱۴۰۵',score:76,rank:'قابل قبول'},{id:3,unit:'تعمیرات',period:'پاییز ۱۴۰۵',score:88,rank:'خوب'}],
+      contractor_permits:[{id:1,contractor_id:1,permit_no:'PTW-105',work_type:'کار گرم',unit:'تأسیسات',status:'بسته‌شده'},{id:2,contractor_id:2,permit_no:'PTW-112',work_type:'کار در ارتفاع',unit:'تولید',status:'فعال'}]
     };
     let db;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
     if(!db||typeof db!=='object'){db=seed;try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}}
