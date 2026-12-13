@@ -126,7 +126,7 @@
       const table=decodeURIComponent(u.pathname.split('/').pop());db[table]=Array.isArray(db[table])?db[table]:[];
       const list=db[table],params=[...u.searchParams.entries()];
       if((method==='GET'||method==='HEAD')&&list.length===0){
-        const cols=(u.searchParams.get('select')||'id,title,name,unit,status,date,description').split(',').map(x=>x.trim().split(':').pop().split('(')[0]).filter(Boolean);
+        let cols=(u.searchParams.get('select')||'id,title,name,unit,status,date,description').split(',').map(x=>x.trim().split(':').pop().split('(')[0]).filter(Boolean);if(cols.length===1&&cols[0]==='*')cols=['id','code','title','name','unit','department','location','status','state','result','date','created_at','due_date','priority','category','type','description','notes','assigned_to','responsible','employee_id','score','year'];
         const value=(k,i)=>{const q=k.toLowerCase();if(q==='id'||q.endsWith('_id'))return i+1;if(/date|_at|_on/.test(q))return '1405/10/'+String(10+i).padStart(2,'0');if(/year/.test(q))return 1405;if(/score|rate|percent|duration|hours|count|quantity|stock/.test(q))return 80-i*5;if(/status|state|result/.test(q))return i===0?'در حال پیگیری':i===1?'در حال انجام':'بسته‌شده';if(/unit|department|location|hall|place/.test(q))return ['مونتاژ','انبار مرکزی','تأسیسات'][i];if(/name|person|employee|responsible|inspector|owner|trainer/.test(q))return ['آرمان فرهمند','نگار دادخواه','سامان نیک‌پی'][i];if(/code|number|no/.test(q))return 'DMO-'+String(100+i);if(/description|note|comment|detail|summary/.test(q))return 'نمونه آزمایشی برای نمایش گردش‌کار این بخش؛ اطلاعات واقعی نیست.';if(/type|category|priority|level/.test(q))return ['عمومی','متوسط','بالا'][i];if(/title|subject|activity|hazard|action|question/.test(q))return ['بازبینی شرایط ایمنی محیط کار','پیگیری اقدام اصلاحی','تکمیل چک‌لیست دوره‌ای'][i];return 'نمونه نمایشی';};
         for(let i=0;i<3;i++){const row={id:i+1};cols.forEach(k=>row[k]=value(k,i));for(const [k,v] of params){const m=v.match(/^(eq|neq)\\.(.*)$/);if(m&&m[1]==='eq'&&!(k in row))row[k]=decode(m[2]);}list.push(row);}
         persist();
@@ -154,11 +154,12 @@
 
     /* پاکسازی هویت سازمانی و داده‌ها برای دمو مستقل */
     const replacements = [
-      [/گروه صنعتی سپهرآیین|سپهرآیین|سپهر|SepehrAyin|SepehrAyin/gi,'شرکت آرمان‌گستر ایمن'],
-      [/خوارزمی|گسترش فناوری خوارزمی|Kharazmi/gi,'شرکت آرمان‌گستر ایمن'],
-      [/گرم‌دره|گَرمدره|Garmdareh/gi,'شهرک صنعتی نمونه'],
+      [/گروه\s*صنعتی\s*سپهر\s*آیین|گروه\s*صنعتی\s*سپهرآیین|سپهر\s*آیین|سپهرآیین|سپهر|SepehrAyin/gi,'شرکت آرمان‌گستر ایمن'],
+      [/شرکت\s*گسترش\s*فناوری\s*خوارزمی|گسترش\s*فناوری\s*خوارزمی|خوارزمی|Kharazmi/gi,'شرکت آرمان‌گستر ایمن'],
+      [/گرم\s*دره|گرم‌دره|گَرمدره|Garmdareh/gi,'شهرک صنعتی نمونه'],
       [/کاتالیست|جاذب|هیدروتریتینگ|اکسیداسیون/gi,'فرایند تولید'],
-      [/واحد فناوری اطلاعات/g,'واحد سامانه‌ها و پشتیبانی']
+      [/واحد\s*فناوری\s*اطلاعات|فناوری اطلاعات/g,'واحد سامانه‌ها و پشتیبانی'],
+      [/سالن آموزش شرکت آرمان‌گستر ایمن/g,'سالن آموزش شماره ۱']
     ];
     const clean = v => { if(typeof v==='string'){let s=v;for(const [re,to] of replacements)s=s.replace(re,to);return s;} if(Array.isArray(v))return v.map(clean); if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=clean(v[k]);} return v; };
     clean(db); persist();
@@ -187,9 +188,10 @@
       function render(){document.getElementById('dg-step').textContent='مرحله '+(step+1)+' از '+common.length;document.getElementById('dg-title').textContent=common[step][0];document.getElementById('dg-body').textContent=common[step][1];document.getElementById('dg-prev').disabled=step===0;document.getElementById('dg-next').textContent=step===common.length-1?'پایان راهنما':'مرحله بعد';}
       function openGuide(n){step=n;render();modal.classList.add('on');}
       document.getElementById('dg-close').onclick=()=>modal.classList.remove('on');document.getElementById('dg-prev').onclick=()=>{step=Math.max(0,step-1);render();};document.getElementById('dg-next').onclick=()=>{if(step===common.length-1)modal.classList.remove('on');else{step++;render();}};modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on');});
-      const observer=new MutationObserver(()=>{if(!document.body)return; scrubDom(document.body);});observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+      const observer=new MutationObserver(()=>{if(!document.body)return; scrubDom(document.body);});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
     };
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addDemoGuide,{once:true});else addDemoGuide();
+    const startDemoGuide=()=>{if(document.body)addDemoGuide();else document.addEventListener('DOMContentLoaded',()=>{if(document.body)addDemoGuide();},{once:true});};
+    startDemoGuide();
 
     return;
   }
