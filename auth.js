@@ -4,7 +4,7 @@
 (function () {
   /* حالت دمو: تمام APIهای پایگاه داده به ذخیره‌سازی محلی مرورگر هدایت می‌شوند. */
   if (new URLSearchParams(location.search).has('localdemo') || (location.hostname.endsWith('github.io') || location.hostname === 'raw.githack.com')) {
-    const DBKEY='sepehr_hse_demo_db_v2';
+    const DBKEY='sepehr_hse_demo_db_v3';
     const seed={
       employees:[
         ['E-1001','آرمان','فرهمند','تولید','اپراتور خط','active'],['E-1002','نگار','دادخواه','آزمایشگاه','کارشناس آزمایشگاه','active'],
