@@ -18,7 +18,7 @@ async function loadExams(){await EX_READY;if(!EX_OK){exams=[];return}try{exams=a
 document.body.classList.add('occupational-standalone');
 const title=document.querySelector('.hd h1'),sub=document.querySelector('.hd .mu');
 if(title)title.textContent=view==='checkup'?'معاینات طب کار':'ارجاعات و موارد مشروط';
-if(sub)sub.textContent=view==='checkup'?'سوابق، یافته‌ها و روند معاینات کارکنان':'ثبت نتیجه و پیگیری ارجاعات و محدودیت‌های شغلی';
+if(sub)sub.textContent=view==='checkup'?'سوابق، یافته‌ها و روند معاینات کارکنان':'ثبت نتیجه و پیگیری ارجاعات و محدودیت‌های شغلی';const back=document.querySelector('.hd .back');if(back)back.href='occupational_health.html';
 const btn=document.querySelector('[data-tab="checkup"]');if(btn)btn.click();
 document.querySelectorAll('.tabBtn').forEach(x=>{if(x.dataset.tab!=='checkup')x.hidden=true});
 ['paneNew','paneList','paneIncident','paneStats','paneFollow'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
