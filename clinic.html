@@ -23,7 +23,7 @@ const btn=document.querySelector('[data-tab="checkup"]');if(btn)btn.click();
 document.querySelectorAll('.tabBtn').forEach(x=>{if(x.dataset.tab!=='checkup')x.hidden=true});
 ['paneNew','paneList','paneIncident','paneStats','paneFollow'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
 const exam=document.getElementById('paneExam');if(exam)exam.hidden=false;
-if(view==='followup'){const panel=document.getElementById('occFuPanel');if(panel){panel.classList.add('occ-followup-focus');setTimeout(()=>panel.scrollIntoView({block:'start'}),700)}}
+if(view==='followup'){const panel=document.getElementById('occFuPanel');if(panel){Array.from(exam.children).forEach(x=>{if(x!==panel)x.hidden=true});panel.classList.add('occ-followup-focus');setTimeout(()=>panel.scrollIntoView({block:'start'}),700)}}
 })();
 </script>
 <style>
