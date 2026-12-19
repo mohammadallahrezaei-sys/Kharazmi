@@ -14,7 +14,7 @@
   rosterCount.textContent=fmt(list.length)+' از '+fmt(ids.length)+' نفر';
   rosterRows.innerHTML=list.length?list.map((id,i)=>{const e=EMP.find(x=>String(x.id)===id);return '<tr><td>'+fmt(i+1)+'</td><td>'+esc(e?((e.first_name||'')+' '+(e.last_name||'')).trim():'فرد نامشخص')+'</td><td>'+esc(e?.emp_id||'—')+'</td><td>'+esc(e?.department||'—')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="od-muted">هنوز فردی در این فهرست ثبت نشده است.</td></tr>';
  }
- const showError=(e)=>{setState('متوقف شد');progress.textContent='فرایند متوقف شد: '+(e&&e.message?e.message:String(e))+'\nاطلاعاتی که تا این مرحله ذخیره شده‌اند حفظ می‌شوند؛ با اجرای دوباره، بسته‌های تکمیل‌شده از فهرست این مرورگر رد می‌شوند.'};
+ const showError=(e)=>{setState('متوقف شد');progress.textContent='فرایند متوقف شد: '+(e&&e.message?e.message:String(e))+'\nاطلاعات ذخیره‌شده در دیتابیس حفظ می‌شوند؛ با اجرای دوباره، فهرست واقعی سوابق از حافظه سرور خوانده می‌شود و ادامه کار از افراد باقی‌مانده خواهد بود.'};
  async function invokeAgent(body){
   const token=await HSEAuth.token();
   const response=await fetch('https://priopguwfjawybffarhd.supabase.co/functions/v1/risk-vision',{
@@ -24,6 +24,18 @@
   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{throw Error('پاسخ سرور قابل‌خواندن نیست (HTTP '+response.status+').')}
   if(!response.ok)throw Error(data.error||('خطای سرور HTTP '+response.status));
   return data;
+ }
+ async function invokeAgentWithRetry(body){
+  let last;
+  for(let attempt=0;attempt<3;attempt++){
+   try{return await invokeAgent(body)}catch(e){
+    last=e;const message=String(e&&e.message||e);
+    const transient=/(?:HTTP\\s*(?:429|500|502|503|504)|\\b(?:429|500|502|503|504)\\b|timeout|timed out|network|failed to fetch|اتمام زمان|بار زیاد|محدودیت درخواست)/i.test(message);
+    if(!transient||attempt===2)throw e;
+    await new Promise(resolve=>setTimeout(resolve,[1800,4500][attempt]));
+   }
+  }
+  throw last||Error('درخواست ناموفق بود.');
  }
  btn.addEventListener('click',async()=>{
   if(btn.disabled)return;
@@ -40,8 +52,10 @@
    const employeeIds=new Set(EMP.map(e=>String(e.id)));
    const missing=targetIds.filter(id=>!employeeIds.has(id));
    if(missing.length)throw Error(missing.length+' شناسه از معاینات در فهرست کارکنان پیدا نشد؛ برای جلوگیری از حذف افراد، پردازش شروع نشد.');
-   const allowed=new Set(targetIds),completed=loadCompleted(year,allowed);
-   renderRoster(targetIds,completed);
+   const allowed=new Set(targetIds);
+   const cache=await invokeAgent({task:'occupational_disease_cached_roster',period_year:year,employee_ids:targetIds});
+   const completed=new Set((Array.isArray(cache.people)?cache.people:[]).map(x=>String(x.employee_id)).filter(id=>allowed.has(id)));
+   saveCompleted(year,completed);renderRoster(targetIds,completed);
    const pending=targetIds.filter(id=>!completed.has(id));
    const size=3,total=Math.ceil(pending.length/size);let processed=0,reused=0,extracted=0;
    setState(pending.length?'در حال استخراج':'آماده تهیه گزارش');
@@ -49,7 +63,7 @@
     const from=i*size,to=Math.min(from+size,pending.length),batchIds=pending.slice(from,to);
     const people=batchIds.map(id=>{const e=EMP.find(x=>String(x.id)===id);return {employee:{id:e.id,emp_id:e.emp_id||'',first_name:e.first_name||'',last_name:e.last_name||'',department:e.department||'',job_title:e.job_title||'',gender:e.gender||'',birth_year:e.birth_year||null,insurance_start:e.insurance_start||null,initial_exam:e.initial_exam||null}}});
     progress.textContent='استخراج کارکنان دارای معاینه '+year+'؛ بسته '+(i+1)+' از '+total+'؛ افراد '+(from+1)+' تا '+to+' از '+pending.length+' فرد باقی‌مانده (مجموع مشمول: '+targetIds.length+')';
-    const data=await invokeAgent({task:'occupational_disease_extract_batch',period_year:year,people});
+    const data=await invokeAgentWithRetry({task:'occupational_disease_extract_batch',period_year:year,people});
     const doneCount=Number(data.processed??(Number(data.reused||0)+Number(data.extracted||0)));
     if(doneCount<batchIds.length)throw Error('پاسخ سرور تکمیل پردازش هر سه نفر این بسته را تأیید نکرد؛ این بسته در فهرست تکمیل‌شده ثبت نشد.');
     processed+=doneCount;reused+=Number(data.reused||0);extracted+=Number(data.extracted||0);
@@ -59,7 +73,7 @@
    if(completed.size!==targetIds.length)throw Error('استخراج همه افراد هنوز تکمیل نشده است؛ پیش‌نویس نهایی ساخته نشد.');
    setState('تهیه گزارش نهایی');
    progress.textContent='استخراج '+targetIds.length+' فرد دارای معاینه کامل شد. در حال ساخت پیش‌نویس تجمیعی گزارش سال '+year+'...';
-   const report=await invokeAgent({task:'occupational_disease_report',period_year:year,coverage:{period_year:year,examined_employees:targetIds.length,processed_employees:completed.size,reused_extractions:reused,new_extractions:extracted}});
+   const report=await invokeAgentWithRetry({task:'occupational_disease_report',period_year:year,coverage:{period_year:year,examined_employees:targetIds.length,processed_employees:completed.size,reused_extractions:reused,new_extractions:extracted}});
    const r=report.result||{};
    document.getElementById('odAgentSummary').textContent=r.executive_summary||'پیش‌نویس تولید شد.';
    document.getElementById('odAgentReport').textContent=r.report_text||'متن گزارش در پاسخ سرور موجود نیست.';
