@@ -57,7 +57,7 @@
    const completed=new Set((Array.isArray(cache.people)?cache.people:[]).map(x=>String(x.employee_id)).filter(id=>allowed.has(id)));
    saveCompleted(year,completed);renderRoster(targetIds,completed);
    const pending=targetIds.filter(id=>!completed.has(id));
-   const size=3,total=Math.ceil(pending.length/size);let processed=0,reused=0,extracted=0;
+   const size=1,total=Math.ceil(pending.length/size);let processed=0,reused=0,extracted=0;
    setState(pending.length?'در حال استخراج':'آماده تهیه گزارش');
    for(let i=0;i<total;i++){
     const from=i*size,to=Math.min(from+size,pending.length),batchIds=pending.slice(from,to);
