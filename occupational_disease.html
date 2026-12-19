@@ -121,7 +121,7 @@
    if(completed.size!==targetIds.length)throw Error('استخراج همه افراد هنوز تکمیل نشده است؛ تحلیل اولیه ساخته نشد.');
    setState('تحلیل اولیه پرونده‌ها');
    progress.textContent='استخراج '+targetIds.length+' فرد دارای معاینه کامل شد. در حال تحلیل روند پرونده‌ها و تهیه خروجی اولیه...';
-   await invokeAgentWithRetry({task:'occupational_disease_report',period_year:year,coverage:{period_year:year,examined_employees:targetIds.length,processed_employees:completed.size,reused_extractions:reused,new_extractions:extracted}});
+   await invokeAgentWithRetry({task:'occupational_disease_report',period_year:year,employee_ids:targetIds,coverage:{period_year:year,examined_employees:targetIds.length,processed_employees:completed.size,reused_extractions:reused,new_extractions:extracted}});
    await loadSaved(year);
    progress.textContent='تحلیل اولیه ذخیره شد. افراد دارای معاینه: '+targetIds.length+' نفر؛ استخراج جدید: '+extracted+'؛ بازیابی از حافظه: '+reused+'.';
   }catch(e){showError(e)}
