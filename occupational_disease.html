@@ -157,7 +157,7 @@ document.body.classList.add('od-standalone');document.body.dataset.occView=annua
 const ids=['odAgentPanel','odPeriodSection','odKpis','annual-report','odReviewSection','odTrendSection','case-records','odCaseFormSection'];
 const visible=annual?new Set(ids.slice(0,6)):new Set(['odPeriodSection','case-records','odCaseFormSection']);
 ids.forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=!visible.has(id);}});
-const heading=document.querySelector('main h1');if(heading)heading.textContent=annual?'تحلیل هوشمند و گزارش سالانه بیماری‌های شغلی':'پرونده و پیگیری بیماری‌های شغلی';
+const heading=document.querySelector('main h1');if(heading)heading.textContent=annual?'تحلیل هوشمند و گزارش سالانه بیماری‌های شغلی':'پرونده و پیگیری بیماری‌های شغلی';['odCsv','odOffBtn','odPrint','odAgentRun'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=cases;});
 };apply();window.addEventListener('hashchange',apply);})();
 </script>
 <style>
