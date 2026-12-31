@@ -1,0 +1,1 @@
+const{test:test,expect:expect}=require("@playwright/test");for(const t of["/index.html","/desk.html","/risks.html","/equipment.html"]){test(`loads ${t}`,async({page:e})=>{await e.goto(t,{waitUntil:"domcontentloaded",timeout:3e4});await expect(e).toHaveTitle(/.+/)})}

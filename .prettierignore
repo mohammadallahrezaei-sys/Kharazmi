@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+build/
+dist/
+.git/
+package-lock.json
+lighthouse-report.json
+playwright-report/
+test-results/

@@ -1,0 +1,9 @@
+title = "Kharazmi private worktree secret scan"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable API identifiers are intentionally public client identifiers"
+regexTarget = "match"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']

@@ -1,0 +1,1 @@
+const{defineConfig:defineConfig}=require("@playwright/test");module.exports=defineConfig({testDir:"./playwright",timeout:3e4,use:{baseURL:"http://127.0.0.1:4173",headless:true,trace:"retain-on-failure"},webServer:{command:"C:\\Tools\\nodejs-lts\\node-v26.15.1-win-x64\\node.exe playwright-server.js",url:"http://127.0.0.1:4173",reuseExistingServer:true,timeout:3e4}});
